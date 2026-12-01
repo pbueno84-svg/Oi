@@ -66,6 +66,7 @@ body{background:var(--sea); color:var(--ink); font-family:var(--font-body); over
 .bossbar .bb{width:100%; height:14px; border-radius:999px; border:2px solid var(--ink); background:#2a1f33; overflow:hidden; box-shadow:0 3px 0 var(--ink)}
 .bossbar .bb i{display:block; height:100%; width:100%; background:linear-gradient(180deg, #c7a6ff, #7b52e6)}
 .bossbar.cyc .bb i{background:linear-gradient(180deg, #b8e06a, #4f8a2a)}
+.bossbar.dem .bb i{background:linear-gradient(180deg, #ffb347, #c0161d)}
 
 .res{position:absolute; z-index:3; left:max(12px, env(safe-area-inset-left, 0px)); bottom:calc(14px + env(safe-area-inset-bottom, 0px)); display:flex; flex-wrap:wrap-reverse; gap:6px; pointer-events:none; max-width:calc(100% - 214px)}
 .res .chip{font-size:14px; padding:3px 10px 3px 5px; gap:5px; box-shadow:0 2px 0 var(--ink)}
@@ -95,6 +96,8 @@ body{background:var(--sea); color:var(--ink); font-family:var(--font-body); over
 }
 .wpn canvas{width:38px; height:38px; display:block}
 .wpn span{margin-top:1px}
+.wpn span.long{font-size:9px; letter-spacing:-.2px}
+.wpn.axe{background:radial-gradient(circle at 50% 38%, #fff1e6, #f2b8a0)}
 .wpn.bow{background:radial-gradient(circle at 50% 38%, #e9f0ff, #b9c9f2)}
 .wpn.locked{opacity:.55}
 .wpn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink)}
@@ -360,7 +363,9 @@ const TIER_COL = ['#b07b4a','#a3a9ac','#d0773f','#8fa0ae','#f2c14e','#9a74f5','#
 const DMG = [10, 18, 28, 42, 60, 85, 120, 170];
 const LUZ_COST = { cristal:10 }, LUZ_MAX = 10, LUZ_STEP = .25;
 const luzMult = L => 1 + LUZ_STEP * L;
-const luzDmg = L => Math.round(DMG[S.lv.espada - 1] * 2.5 * luzMult(L));
+const AXE_DMG = 300, AXE_COST = { obsidiana:30, brasa:40, cristal:25, ouro:25, nucleo:8 };
+const meleeBase = () => S.redAxe ? AXE_DMG : DMG[S.lv.espada - 1];
+const luzDmg = L => Math.round(meleeBase() * 2.5 * luzMult(L));
 const UP = [null, null,
   { madeira:8, pedra:8 },
   { madeira:12, cobre:10 },
@@ -411,14 +416,15 @@ const MOBDEF = {
   lavagolem:{ hp:170,  dmg:24, r:.52, kb:1,   sp:0.8,  chip:'#ff6a1a', name:'Golem de lava' },
   cyclops:  { hp:6000, dmg:40, r:1.15, kb:0,  sp:1.15, chip:'#8fae74', name:'Ciclope', fixedHp:true },
   blaze:    { hp:75,   dmg:8,  r:.32, kb:3,   sp:1.4,  chip:'#ffb347', name:'Blaze' },
+  demon:    { hp:9000, dmg:45, r:1.2, kb:0,   sp:1.3,  chip:'#c0392b', name:'Demônio do Caos', fixedHp:true },
 };
 const GOLEMS = new Set(['golem', 'oregolem', 'icegolem', 'lavagolem']);
-const FIREPROOF = new Set(['imp', 'ember', 'lavagolem', 'blaze']);
+const FIREPROOF = new Set(['imp', 'ember', 'lavagolem', 'blaze', 'demon']);
 // blazes fly too (over lava and water); their volleys burn harder and longer than an imp's fireball
 const FLYERS = new Set(['bat', 'imp', 'blaze']);
-const BOSSES = new Set(['king', 'cyclops']);
+const BOSSES = new Set(['king', 'cyclops', 'demon']);
 const BLAZE_SHOTS = 3, BLAZE_BURN = .03, BLAZE_BURN_T = 4;
-const MOB_TOP = { golem:1.62, bat:1.25, big:.98, slime:.8, skeleton:1.05, archer:1.15, oregolem:1.8, icegolem:1.85, snowman:1.15, mutant:1.62, king:3.1, goblin:1.02, imp:1.3, ember:1.2, lavagolem:1.85, blaze:1.45, cyclops:5.4 };
+const MOB_TOP = { golem:1.62, bat:1.25, big:.98, slime:.8, skeleton:1.05, archer:1.15, oregolem:1.8, icegolem:1.85, snowman:1.15, mutant:1.62, king:3.1, goblin:1.02, imp:1.3, ember:1.2, lavagolem:1.85, blaze:1.45, cyclops:5.4, demon:5.6 };
 const zoneOf = d => d < LEVELS[0] ? 0 : d < LEVELS[1] ? 1 : d < LEVELS[2] ? 2 : d < LEVELS[3] ? 3 : d < LEVELS[4] ? 4 : d < LEVELS[5] ? 5 : 6;
 const maxHpFor = L => 100 + 35 * (L - 1);
 
@@ -823,6 +829,7 @@ function generate(seed){
   }
   placeBiomeForges();
   placeCyclopsLair();
+  placeDemonLair();
   W.chests = W.chests.filter(c => W.decor[idx(Math.floor(c.x), Math.floor(c.y))] === D.CHEST);
   W.animals = W.animals.filter(a => a.ok(W.biome[idx(Math.floor(a.x), Math.floor(a.y))]));
   return W;
@@ -850,6 +857,41 @@ function placeCyclopsLair(){
     if (gobB(W.biome[i]) && !W.decor[i] && (a % 4 === 1 || a % 4 === 3)) W.decor[i] = D.ROCK;
   }
   W.cycLair = { x:c.x + .5, y:c.y + .5 };
+}
+// Trono do Demônio: a round arena of ash in the Caos Flamejante, ringed by lava with four crossings
+function placeDemonLair(){
+  const vx = W.village.x, vy = W.village.y, R = 4.6;
+  let best = null, bs = -1;
+  for (let ai = 0; ai < 180; ai++) for (let dv = 63; dv <= 65.5; dv += .5) {
+    const a = ai / 180 * Math.PI * 2, x = Math.round(vx + Math.cos(a) * dv), y = Math.round(vy + Math.sin(a) * dv);
+    if (x < 10 || y < 10 || x > N - 11 || y > N - 11) continue;
+    let fire = 0, tot = 0, bad = false;
+    for (let yy = y - 6; yy <= y + 6 && !bad; yy++) for (let xx = x - 6; xx <= x + 6; xx++) {
+      const d = Math.hypot(xx - x, yy - y); if (d > 6) continue;
+      const b = W.biome[idx(xx, yy)]; tot++;
+      if (b === B.ASH || b === B.LAVA) fire++;
+      if (d <= R + .9 && (b < B.SHALLOW || isWallB(b) || W.decor[idx(xx, yy)] === D.MINE)) { bad = true; break; }
+    }
+    if (bad || fire < tot * .6) continue;
+    if (W.cycLair && Math.hypot(W.cycLair.x - x, W.cycLair.y - y) < 36) continue;
+    const sc = Math.min(...W.mines.map(m => Math.hypot(m.x - x, m.y - y)), ...W.plots.map(p => Math.hypot(p.x - x, p.y - y)), ...W.chests.map(c => Math.hypot(c.x - x, c.y - y) + 3), 40);
+    if (sc > bs) { bs = sc; best = { x, y }; }
+  }
+  if (!best || bs < 9) return;
+  const c = best;
+  for (let yy = c.y - 7; yy <= c.y + 7; yy++) for (let xx = c.x - 7; xx <= c.x + 7; xx++) {
+    const d = Math.hypot(xx - c.x, yy - c.y), i = idx(xx, yy);
+    if (d <= R) { W.biome[i] = B.ASH; W.decor[i] = 0; }
+    else if (d <= R + .9) {
+      const a = Math.atan2(yy - c.y, xx - c.x), gap = [0, 1, 2, 3].some(q => Math.abs(Math.atan2(Math.sin(a - q * Math.PI / 2 - Math.PI / 4), Math.cos(a - q * Math.PI / 2 - Math.PI / 4))) < .32);
+      W.decor[i] = 0; W.biome[i] = gap ? B.ASH : B.LAVA;
+    } else if (d <= R + 2 && W.biome[i] >= B.SAND && !isWallB(W.biome[i]) && W.decor[i] !== D.MINE && W.decor[i] !== D.CHEST) {
+      if (W.decor[i] && W.decor[i] !== D.FTREE && W.decor[i] !== D.FLAME) W.decor[i] = 0;
+      if (fireB(W.biome[i]) && W.biome[i] !== B.LAVA && hash(xx, yy, 977) < .22) W.decor[i] = D.FLAME;
+    }
+  }
+  W.vents = W.vents.filter(v => W.decor[idx(Math.floor(v.x), Math.floor(v.y))] === D.VENT);
+  W.demLair = { x:c.x + .5, y:c.y + .5 };
 }
 function placeBiomeForges(){
   for (const [biome, f] of Object.entries(BFORGE)) {
@@ -982,7 +1024,7 @@ const zeroInv = () => Object.fromEntries(RES_ALL.map(r => [r, 0]));
 const S = {
   px:0, py:0, face:1, walk:0, moving:false, swim:false, clock:CYCLE * 0.08, running:false, keys:new Set(), joy:null,
   inv:zeroInv(), got:zeroInv(), lv:{ espada:1, armadura:1, arco:0, machado:1, picareta:1 }, hp:100, hurtT:0, lastHurt:99,
-  kx:0, ky:0, swingT:0, swingTool:'espada', swingAnim:0, bowT:0, bowAnim:0, skillT:0, level:0, bossDead:false, cycDead:false, opened:new Set(),
+  kx:0, ky:0, swingT:0, swingTool:'espada', swingAnim:0, bowT:0, bowAnim:0, skillT:0, level:0, bossDead:false, cycDead:false, demonDead:false, axeRecipe:false, redAxe:false, opened:new Set(),
   q:0, victory:false, deaths:0, kills:0, floats:[], chips:[], flies:[], parts:[], proj:[], eproj:[], marks:[], zones:[], pulse:[],
   shake:0, portalT:1, armed:false, ret:null, depT:0, lockT:0, fogMsgT:0, rubbleMsgT:0, spawnT:3, ctxKind:null, welcomed:false, saveT:5, weapon:'espada', noArrowMsg:false,
   iceArrow:false, shield:false, shieldOn:false, shieldDropT:0, shieldHint:false,
@@ -1020,7 +1062,7 @@ function save(){
   try {
     const p = W.cave && S.ret ? S.ret : { x:S.px, y:S.py };
     localStorage.setItem(KEY, JSON.stringify({
-      seed:OVER.seed, px:p.x, py:p.y, clock:S.clock, inv:S.inv, got:S.got, lv:S.lv, hp:S.hp, bossDead:S.bossDead, cycDead:S.cycDead,
+      seed:OVER.seed, px:p.x, py:p.y, clock:S.clock, inv:S.inv, got:S.got, lv:S.lv, hp:S.hp, bossDead:S.bossDead, cycDead:S.cycDead, demonDead:S.demonDead, axeRecipe:S.axeRecipe, redAxe:S.redAxe,
       opened:[...S.opened], plots:OVER.plots.map(pl => ({ id:pl.id, paid:pl.paid, built:!!pl.built, level:pl.level || 0 })),
       q:S.q, luz:S.luz, iceArrow:S.iceArrow, shield:S.shield, poisonArrow:S.poisonArrow, arrow:S.arrow, spikes:S.spikes, spikePoison:S.spikePoison, fireArrow:S.fireArrow, mantle:S.mantle, victory:S.victory, deaths:S.deaths, kills:S.kills, weapon:S.weapon, fog:OVER.fog.toDataURL(),
     }));
@@ -1042,12 +1084,12 @@ function startWorld(seed, sv){
   generate(seed); chunks.clear(); buildBaseMap(); resetFog();
   OVER = W; W.fog = fog; W.fctx = fctx; W.baseMap = baseMap;
   for (const k of Object.keys(MINES)) delete MINES[k];
-  Object.assign(S, { inv:zeroInv(), got:zeroInv(), lv:{ espada:1, armadura:1, arco:0, machado:1, picareta:1 }, level:0, bossDead:false, cycDead:false, opened:new Set(),
+  Object.assign(S, { inv:zeroInv(), got:zeroInv(), lv:{ espada:1, armadura:1, arco:0, machado:1, picareta:1 }, level:0, bossDead:false, cycDead:false, demonDead:false, axeRecipe:false, redAxe:false, demSeen:false, opened:new Set(),
     q:0, victory:false, deaths:0, kills:0, luz:0, iceArrow:false, shield:false, poisonArrow:false, arrow:'', spikes:false, spikePoison:false, fireArrow:false, mantle:false, burnT:0, burnDmg:0, shieldOn:false, shieldDropT:0, ret:null, portalT:1, armed:false, kx:0, ky:0, clock:CYCLE * 0.08, proj:[], eproj:[], marks:[], zones:[], flies:[], cycSeen:false });
   S.px = W.spawn.x; S.py = W.spawn.y;
   if (sv) {
     Object.assign(S.inv, sv.inv || {}); Object.assign(S.got, sv.got || {}); Object.assign(S.lv, sv.lv || {});
-    S.clock = sv.clock || S.clock; S.bossDead = !!sv.bossDead; S.cycDead = !!sv.cycDead; S.opened = new Set(sv.opened || []);
+    S.clock = sv.clock || S.clock; S.bossDead = !!sv.bossDead; S.cycDead = !!sv.cycDead; S.demonDead = !!sv.demonDead; S.axeRecipe = !!sv.axeRecipe || S.demonDead; S.redAxe = !!sv.redAxe; S.opened = new Set(sv.opened || []);
     S.luz = Math.max(0, Math.min(LUZ_MAX, sv.luz | 0)); S.iceArrow = !!sv.iceArrow; S.shield = !!sv.shield; S.poisonArrow = !!sv.poisonArrow; S.spikes = !!sv.spikes; S.spikePoison = !!sv.spikePoison; S.fireArrow = !!sv.fireArrow; S.mantle = !!sv.mantle; S.arrow = sv.arrow === 'veneno' && S.poisonArrow ? 'veneno' : sv.arrow === 'fogo' && S.fireArrow ? 'fogo' : ''; S.q = sv.q || 0; S.victory = !!sv.victory && (sv.q || 0) >= WIN_Q; S.deaths = sv.deaths || 0; S.kills = sv.kills || 0; S.weapon = sv.weapon === 'arco' ? 'arco' : 'espada';
     for (const ps of sv.plots || []) { const p = OVER.plots.find(x => x.id === ps.id); if (p) { p.paid = ps.paid || {}; p.built = ps.built; p.level = ps.level || 0; } }
     if (sv.shift && typeof sv.px === 'number') { sv.px += sv.shift; sv.py += sv.shift; }
@@ -1286,6 +1328,7 @@ function updatePlayer(dt){
   if (!W.cave && W.cycLair && !S.cycSeen && !S.cycDead && S.level >= 4 && Math.hypot(S.px - W.cycLair.x, S.py - W.cycLair.y) < 14) { S.cycSeen = true; toast('Covil do Ciclope! Ele é enorme e bate em áreas gigantes. Fique de olho nas marcas vermelhas no chão e saia delas antes do golpe.', 5600); }
   if (!W.cave && !S.gobSeen && S.level >= 4 && gobB(b)) { S.gobSeen = true; toast('Floresta Goblin! Goblins rápidos atacam em bando. Corte as árvores de veneno para juntar frutinhas venenosas e procure as duas cavernas goblins. Itens de veneno só saem da Forja Goblin, construída aqui.', 5600); }
   if (!W.cave && !S.canyonSeen && S.level >= 2 && canyonB(b)) { S.canyonSeen = true; toast('Cânion Rubro! Desfiladeiros, cavernas abertas e muito ouro e cristal. Cuidado com os golens de minério.', 4600); }
+  if (!W.cave && W.demLair && !S.demSeen && !S.demonDead && S.level >= 5 && Math.hypot(S.px - W.demLair.x, S.py - W.demLair.y) < 15) { S.demSeen = true; toast('Trono do Demônio! O Demônio do Caos guarda a receita do Machadão Vermelho. As marcas laranja no chão mostram onde o fogo vai cair: saia delas antes do golpe.', 6200); }
   if (!W.cave && !S.fireSeen && S.level >= 5 && fireB(b)) { S.fireSeen = true; toast('Caos Flamejante! Aqui tudo pega fogo: rios de lava, chão em chamas, vulcões e Blazes que disparam rajadas de fogo. Se estiver queimando, pule na água. Itens de fogo e lava só saem da Forja de Lava, construída aqui.', 6200); }
   let sp = b === B.DEEP ? 2.4 : b === B.SHALLOW ? 3.3 : b === B.BOG ? 3.6 : b === B.LAVA ? 3.4 : 4.6;
   if (k.has('shift') && b >= B.SAND) sp *= 1.45;
@@ -1413,8 +1456,10 @@ function paintWeapon(){
     g.fillStyle = S.arrow === 'fogo' && S.fireArrow ? '#ff7a1a' : S.arrow === 'veneno' && S.poisonArrow ? '#9be04a' : S.iceArrow ? '#5fd3f3' : '#9aa0a3'; g.beginPath(); g.moveTo(32, 7); g.lineTo(25, 10); g.lineTo(29, 14); g.closePath(); g.fill();
     g.fillStyle = '#e2475b'; g.beginPath(); g.moveTo(9, 30); g.lineTo(7, 25); g.lineTo(12, 27); g.closePath(); g.fill();
   }
+  else if (S.redAxe) drawRedAxe(g, 15, 33, 22, .6, false);
   else drawToolShape(g, 'espada', S.lv.espada - 1, 13, 34, 30, .6);
-  $('wpnLbl').textContent = bow ? (S.arrow === 'fogo' && S.fireArrow ? 'Fogo' : S.arrow === 'veneno' && S.poisonArrow ? 'Veneno' : 'Arco') : 'Espada';
+  $('wpnLbl').textContent = bow ? (S.arrow === 'fogo' && S.fireArrow ? 'Fogo' : S.arrow === 'veneno' && S.poisonArrow ? 'Veneno' : 'Arco') : S.redAxe ? 'Machadão' : 'Espada';
+  $('wpnLbl').classList.toggle('long', !bow && S.redAxe); $('wpnBtn').classList.toggle('axe', !bow && S.redAxe);
   const b = $('wpnBtn'); b.classList.toggle('bow', bow); b.classList.toggle('locked', S.lv.arco === 0);
   b.setAttribute('aria-label', `Trocar arma. Agora: ${bow ? 'arco' : 'espada'}`);
 }
@@ -1431,6 +1476,7 @@ function toggleWeapon(){
   S.swingAnim = 0; S.bowAnim = 0; sfx('dep'); paintWeapon(); save();
 }
 function melee(m){
+  if (S.redAxe) { axeMelee(m); return; }
   const base = DMG[S.lv.espada - 1], crit = Math.random() < .12;
   const dmg = Math.round(base * (crit ? 1.7 : 1) * (.9 + Math.random() * .2));
   S.swingTool = 'espada'; S.swingAnim = .3; S.swingT = .5; S.face = m.x > S.px ? 1 : -1;
@@ -1438,10 +1484,21 @@ function melee(m){
   for (const o of W.mobs.slice()) if (o !== m && Math.hypot(o.x - m.x, o.y - m.y) < 1.1) hitMob(o, Math.round(dmg * .6), false, S.px, S.py, .6);
   sfx('slash');
 }
+// Machadão Vermelho: heavier and much stronger than the Espada Celeste; cleaves everyone around the target and sets them on fire
+function axeMelee(m){
+  const crit = Math.random() < .15;
+  const dmg = Math.round(AXE_DMG * (crit ? 1.8 : 1) * (.9 + Math.random() * .2));
+  S.swingTool = 'espada'; S.swingAnim = .3; S.swingT = .55; S.face = m.x > S.px ? 1 : -1;
+  const burn = o => { if (!FIREPROOF.has(o.type)) burnMob(o, dmg * .08); };
+  burn(m); hitMob(m, dmg, crit, S.px, S.py, 1.4);
+  for (const o of W.mobs.slice()) if (o !== m && o.hp > 0 && Math.hypot(o.x - m.x, o.y - m.y) < 2.1) { burn(o); hitMob(o, Math.round(dmg * .7), false, S.px, S.py, 1); }
+  burst(m.x, m.y - .6, '#ff6a1a', crit ? 26 : 16, crit ? 4.5 : 3.2, true); burst(m.x, m.y - .6, '#ffe58a', 8, 2.5, true);
+  S.shake = Math.max(S.shake, crit ? .3 : .16); sfx('slash'); sfx('fireball');
+}
 function hitMob(m, dmg, crit, fx, fy, kbMul){
   if (m.hp <= 0) return;
   m.hp -= dmg; m.flash = .15; m.awake = true;
-  floatAt(m.x + rand(-.2, .2), m.y - (m.type === 'king' ? 2.8 : m.type === 'cyclops' ? 4.6 : GOLEMS.has(m.type) ? 1.85 : m.type === 'mutant' ? 1.5 : 1.1), String(dmg), crit ? '#ffd24a' : '#ffffff', crit);
+  floatAt(m.x + rand(-.2, .2), m.y - (m.type === 'king' ? 2.8 : m.type === 'cyclops' ? 4.6 : m.type === 'demon' ? 4.9 : GOLEMS.has(m.type) ? 1.85 : m.type === 'mutant' ? 1.5 : 1.1), String(dmg), crit ? '#ffd24a' : '#ffffff', crit);
   const def = MOBDEF[m.type], kb = def.kb * kbMul;
   if (kb > 0) { const a = Math.atan2(m.y - fy, m.x - fx); m.vx = Math.cos(a) * kb; m.vy = Math.sin(a) * kb; m.stun = GOLEMS.has(m.type) ? .1 : .22; }
   addChips(m.x, m.y - .3, def.chip, crit ? 10 : 5);
@@ -1614,7 +1671,7 @@ function updateProj(dt){
     p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt;
     if (p.t > (p.life || 1.4) || isWallB(bAt(p.x, p.y))) { if (p.fire) burst(p.x, p.y, '#ff7a1a', 8, 2, true); p.done = true; continue; }
     if (p.fire && Math.random() < .8) S.parts.push({ x:p.x, y:p.y, vx:rand(-.3, .3), vy:rand(-.5, 0), t:0, dur:.4, col:Math.random() < .5 ? '#ff7a1a' : '#ffd24a', size:.05, glow:true, grav:0 });
-    if (Math.hypot(S.px - p.x, S.py - .3 - p.y) < (p.big ? .5 : .42)) { const r = hurtPlayer(p.dmg, p.x - p.vx, p.y - p.vy); if (p.snow) addChips(p.x, p.y, '#f4f8fa', 8); if (p.fire) { burst(p.x, p.y, '#ff7a1a', 12, 3, true); if (r === 'hit') { if (p.blaze) setBurn(BLAZE_BURN, BLAZE_BURN_T); else setBurn(.02, 3); } } p.done = true; }
+    if (Math.hypot(S.px - p.x, S.py - .3 - p.y) < (p.big ? .5 : .42)) { const r = hurtPlayer(p.dmg, p.x - p.vx, p.y - p.vy); if (p.snow) addChips(p.x, p.y, '#f4f8fa', 8); if (p.fire) { burst(p.x, p.y, '#ff7a1a', 12, 3, true); if (r === 'hit') { if (p.blaze) setBurn(BLAZE_BURN, BLAZE_BURN_T); else if (p.demon) setBurn(DEMON_BURN, 3.5); else setBurn(.02, 3); } } p.done = true; }
   }
   S.eproj = S.eproj.filter(p => !p.done);
   for (const mk of S.marks) {
@@ -1746,7 +1803,8 @@ function updateZones(dt){
         const a = z.shape === 'cone' ? z.a + rand(-z.half, z.half) : Math.random() * Math.PI * 2, rr = z.shape === 'ring' ? rand(z.r0, z.r) : rand(.3, z.r);
         addChips(z.x + Math.cos(a) * rr, z.y + Math.sin(a) * rr, i % 2 ? '#7a6a48' : '#4f7a2a', 2);
       }
-      if (inZone(z, S.px, S.py)) hurtPlayer(z.dmg, z.x, z.y);
+      if (z.fire) { burst(z.x, z.y - .2, '#ff6a1a', z.meteor ? 22 : 14, z.meteor ? 4 : 3, true); if (z.meteor) burst(z.x, z.y - .2, '#3a2f2a', 10, 3); }
+      if (inZone(z, S.px, S.py)) { const r = hurtPlayer(z.dmg, z.x, z.y); if (z.burn && r === 'hit') setBurn(z.burn, 3.5); }
     }
     if (z.done) z.fx -= dt;
   }
@@ -1811,6 +1869,87 @@ function updateCyclops(m, dt, dx, dy, d, see, toward){
     stomp(m, k, dmg);
   } else toward(rage ? 1.55 : 1.15);
 }
+// =================== Demônio do Caos (boss of the Caos Flamejante) ===================
+// guards the Trono do Demônio; every attack is announced by an orange area that fills up, and fire attacks set the paladin ablaze
+const DEMON_BURN = .03;
+function startDem(m, atk, ad, rec){ m.atk = atk; m.at = 0; m.ad = ad; m.st = 'busy'; m.t = ad + rec; }
+function demonVolley(m){
+  const a0 = Math.atan2(S.py - m.y, S.px - m.x), rage = m.hp < m.maxHp * .4, n = rage ? 7 : 5, spread = rage ? .16 : .2;
+  for (let i = 0; i < n; i++) {
+    const a = a0 + (i - (n - 1) / 2) * spread;
+    S.eproj.push({ x:m.x + Math.cos(a) * 1.1, y:m.y - 1.6, vx:Math.cos(a) * 12, vy:Math.sin(a) * 12, dmg:m.dmg * .55, t:0, life:1.2, fire:true, demon:true, big:true });
+  }
+  burst(m.x + m.face * .9, m.y - 2.2, '#ff7a1a', 16, 3, true); sfx('fireball'); sfx('erupt');
+}
+function updateDemon(m, dt, dx, dy, d, see, toward){
+  const L = W.demLair || { x:m.x, y:m.y }, rage = m.hp < m.maxHp * .4, k = rage ? .72 : 1, dmg = m.dmg;
+  m.t -= dt; m.cdNova -= dt; m.cdFire -= dt; m.cdMeteor -= dt; m.cdDive -= dt;
+  if (Math.random() < dt * (rage ? 18 : 9)) S.parts.push({ x:m.x + rand(-.9, .9), y:m.y - rand(.5, 4.2) - (m.h || 0), vx:rand(-.3, .3), vy:rand(-1.6, -.6), t:0, dur:.8, col:Math.random() < .5 ? '#ff7a1a' : '#ffd24a', size:.06, glow:true, grav:0 });
+  if (!m.rageSaid && rage) { m.rageSaid = true; toast('O Demônio do Caos entrou em fúria! Ataques mais rápidos e mais bolas de fogo.', 3000); S.shake = .7; sfx('boom'); sfx('erupt'); burst(m.x, m.y - 2.5, '#ff4d1a', 50, 6, true); }
+  if (!m.summoned && m.hp < m.maxHp * .55) {
+    m.summoned = true; toast('O Demônio abriu portais de fogo e chamou ajudantes!', 2800);
+    ['blaze', 'imp', 'blaze', 'imp'].forEach((t, i) => { const a = i / 4 * Math.PI * 2 + .7, g = makeMob(t, m.x + Math.cos(a) * 3.4, m.y + Math.sin(a) * 3.4, 5); g.stun = .5; W.mobs.push(g); burst(g.x, g.y - .6, '#ff7a1a', 18, 3, true); });
+  }
+  if (m.st === 'busy') {
+    m.at += dt;
+    if (m.atk === 'dive') {
+      // spreads the wings, flies up and crashes down where the paladin was
+      const cr = .45 * k, air = 1.1, p = Math.min(1, Math.max(0, (m.at - cr) / air));
+      if (m.at > cr && m.at < cr + air) { m.x = m.jx0 + (m.jx1 - m.jx0) * p; m.y = m.jy0 + (m.jy1 - m.jy0) * p; m.h = Math.sin(p * Math.PI) * 4.2; }
+      else if (m.at >= cr + air && m.h !== 0) { m.h = 0; m.x = m.jx1; m.y = m.jy1; burst(m.x, m.y - .3, '#ff6a1a', 40, 6, true); }
+    }
+    if (m.atk === 'fire' && m.shots < m.maxShots && m.at >= m.ad + m.shots * .42) { demonVolley(m); m.shots++; }
+    if (m.t <= 0) { m.st = 'idle'; m.atk = ''; m.h = 0; }
+    return;
+  }
+  const dl = Math.hypot(m.x - L.x, m.y - L.y), dpl = Math.hypot(S.px - L.x, S.py - L.y);
+  if (m.awake && (dpl > 20 || S.hp <= 0)) m.home = true;
+  if (m.home) {
+    if (dl > .8) { const ex = L.x - m.x, ey = L.y - m.y; moveMob(m, ex / dl * 1.8 * dt, ey / dl * 1.8 * dt); m.face = ex > 0 ? 1 : -1; m.walk += dt * 6; m.moving = true; }
+    m.hp = Math.min(m.maxHp, m.hp + m.maxHp * .08 * dt);
+    if (dpl < 13) m.home = false;
+    else if (dl <= .8 && m.hp >= m.maxHp) { m.home = false; m.awake = false; m.summoned = false; m.rageSaid = false; }
+    return;
+  }
+  if (!m.awake) { if (see) { m.awake = true; toast('O Demônio do Caos despertou!', 2600); sfx('boom'); sfx('erupt'); S.shake = .7; burst(m.x, m.y - 2.5, '#ff7a1a', 60, 6, true); } else return; }
+  m.face = dx > 0 ? 1 : -1;
+  const a = Math.atan2(dy, dx), F = { fire:true, burn:DEMON_BURN };
+  if (d < 3.8) {
+    const r = Math.random();
+    if (m.cdNova <= 0 && r < .4) {
+      // Explosão Infernal: the ground under him erupts, then two rings of fire roll outward
+      const w = 1.1 * k;
+      zone(Object.assign({ shape:'circle', x:m.x, y:m.y, r:4.2, dur:w, dmg:dmg * 1.3, big:true }, F));
+      zone(Object.assign({ shape:'ring', x:m.x, y:m.y, r0:4.2, r:7.4, dur:w + .45, dmg:dmg * .9 }, F));
+      zone(Object.assign({ shape:'ring', x:m.x, y:m.y, r0:7.4, r:10.4, dur:w + .9, dmg:dmg * .7 }, F));
+      startDem(m, 'nova', w, 1.1 * k); m.cdNova = 8 * k; sfx('fuse');
+    } else {
+      // swing of the giant red axe; in fury he swings back the other way too
+      zone(Object.assign({ shape:'cone', x:m.x, y:m.y, a, half:1.2, r:4.2, dur:.75 * k, dmg }, F));
+      if (rage) zone(Object.assign({ shape:'cone', x:m.x, y:m.y, a:a + Math.PI, half:1.2, r:4.2, dur:.75 * k + .5, dmg:dmg * .8 }, F));
+      startDem(m, 'cleave', .75 * k, (rage ? .9 : .6) * k);
+    }
+  } else if (d < 13) {
+    const r = Math.random();
+    if (m.cdFire <= 0 && r < .4 && los(m.x, m.y, S.px, S.py)) {
+      m.shots = 0; m.maxShots = rage ? 3 : 2; startDem(m, 'fire', .6 * k, .42 * m.maxShots + .4); m.cdFire = 5.5 * k;
+    } else if (m.cdMeteor <= 0 && r < .7) {
+      // Chuva de Meteoros: burning rocks fall from the sky on marked spots around the paladin
+      const n = rage ? 8 : 5;
+      zone(Object.assign({ shape:'circle', x:S.px, y:S.py, r:1.8, dur:1.35 * k, dmg:dmg * 1.1, meteor:true }, F));
+      for (let i = 1; i < n; i++) { const aa = Math.random() * Math.PI * 2, rr = rand(2.2, 5.5); zone(Object.assign({ shape:'circle', x:S.px + Math.cos(aa) * rr, y:S.py + Math.sin(aa) * rr, r:1.6, dur:1.35 * k + i * .12, dmg:dmg * 1.1, meteor:true }, F)); }
+      startDem(m, 'meteor', .9 * k, .7 * k); m.cdMeteor = 9 * k; sfx('erupt');
+    } else if (d > 5.5 && m.cdDive <= 0) {
+      let tx = S.px, ty = S.py; const tl = Math.hypot(tx - L.x, ty - L.y);
+      if (tl > 15) { tx = L.x + (tx - L.x) / tl * 15; ty = L.y + (ty - L.y) / tl * 15; }
+      m.jx0 = m.x; m.jy0 = m.y; m.jx1 = tx; m.jy1 = ty; m.h = 0;
+      const land = .45 * k + 1.1;
+      zone(Object.assign({ shape:'circle', x:tx, y:ty, r:3.6, dur:land, dmg:dmg * 1.5, big:true }, F));
+      zone(Object.assign({ shape:'ring', x:tx, y:ty, r0:3.6, r:7, dur:land + .4, dmg:dmg * .7 }, F));
+      startDem(m, 'dive', land, .9 * k); m.cdDive = 8 * k; sfx('throw');
+    } else toward(rage ? 1.8 : 1.3);
+  } else toward(rage ? 1.8 : 1.3);
+}
 // he only leaps onto solid ground (never into water, lava or a cliff)
 function jumpOk(L){
   const tl = Math.hypot(S.px - L.x, S.py - L.y), tx = tl > 14 ? L.x + (S.px - L.x) / tl * 14 : S.px, ty = tl > 14 ? L.y + (S.py - L.y) / tl * 14 : S.py, b = bAt(tx, ty);
@@ -1835,6 +1974,9 @@ function explodeEmber(m){
 function updateMobs(rdt){
   if (!W.cave && W.cycLair && !S.cycDead && S.level >= 4 && !W.mobs.some(m => m.type === 'cyclops') && Math.hypot(S.px - W.cycLair.x, S.py - W.cycLair.y) < 24) {
     const c = makeMob('cyclops', W.cycLair.x, W.cycLair.y, 0); c.cdSpin = 3; c.cdStomp = 5; c.cdJump = 4; c.h = 0; W.mobs.push(c);
+  }
+  if (!W.cave && W.demLair && !S.demonDead && S.level >= 5 && !W.mobs.some(m => m.type === 'demon') && Math.hypot(S.px - W.demLair.x, S.py - W.demLair.y) < 26) {
+    const c = makeMob('demon', W.demLair.x, W.demLair.y, 0); c.cdNova = 3; c.cdFire = 2; c.cdMeteor = 5; c.cdDive = 6; c.h = 0; W.mobs.push(c);
   }
   S.spawnT -= rdt;
   if (S.spawnT <= 0) { S.spawnT = W.cave ? 2.2 : (nightAmt > .5 ? 3.5 : 7); spawnMob(); }
@@ -1933,6 +2075,8 @@ function updateMobs(rdt){
       }
     } else if (m.type === 'cyclops') {
       updateCyclops(m, dt, dx, dy, d, see, toward);
+    } else if (m.type === 'demon') {
+      updateDemon(m, dt, dx, dy, d, see, toward);
     } else if (m.type === 'blaze') {
       // hovers at range, heats up (orbs spin faster) and fires a volley of 3 fireballs that set the paladin on fire
       m.t -= dt; m.spin = (m.spin || 0) + dt * (m.st === 'charge' ? 9 : 2.4);
@@ -2043,6 +2187,15 @@ function killMob(m){
     for (let k = 0; k < 5; k++) dropItem('baga', 3, m.x, m.y);
     S.cycDead = true; S.zones = []; S.shake = .8; burst(m.x, m.y - 1.5, '#9be04a', 60, 6, true); burst(m.x, m.y - 1.5, '#ffe9a8', 40, 5, true);
     toast('O Ciclope foi derrotado! A Floresta Goblin está mais segura.', 3800); chime(true); save();
+  } else if (m.type === 'demon') {
+    for (let k = 0; k < 10; k++) dropItem('nucleo', 1, m.x, m.y);
+    for (let k = 0; k < 8; k++) dropItem('obsidiana', 3, m.x, m.y);
+    for (let k = 0; k < 8; k++) dropItem('brasa', 4, m.x, m.y);
+    for (let k = 0; k < 6; k++) dropItem('cristal', 3, m.x, m.y);
+    for (let k = 0; k < 6; k++) dropItem('ouro', 3, m.x, m.y);
+    S.demonDead = true; S.axeRecipe = true; S.zones = []; S.shake = 1; sfx('erupt');
+    burst(m.x, m.y - 2, '#ff4d1a', 80, 7, true); burst(m.x, m.y - 2, '#ffe58a', 50, 5, true); burst(m.x, m.y - 2, '#1a0507', 30, 4);
+    toast('O Demônio do Caos foi derrotado! Você ganhou a receita do Machadão Vermelho. Forje na Forja de Lava.', 6000); chime(true); save();
   } else if (m.type === 'king') {
     for (let k = 0; k < 6; k++) dropItem('nucleo', 1, m.x, m.y);
     for (let k = 0; k < 5; k++) dropItem('cristal', 3, m.x, m.y);
@@ -2336,6 +2489,7 @@ function renderPanel(){
     const ICE_LOCK = 'Libera depois que o Altar da Luz nível 3 revelar as Terras Geladas.';
     const GOB_LOCK = 'Libera depois que o Altar da Luz nível 4 revelar a Floresta Goblin.';
     const FIRE_LOCK = 'Libera depois que o Altar da Luz nível 5 revelar o Caos Flamejante.';
+    const DEMON_LOCK = 'Derrote o Demônio do Caos, no Trono do Demônio (marca vermelha escura no mapa), para ganhar a receita.';
     const iceRow = (opt) => {
       const row = document.createElement('div'), cvEl = document.createElement('canvas'); row.className = 'rec';
       const r = Math.min(window.devicePixelRatio || 1, 3); cvEl.width = 52 * r; cvEl.height = 52 * r;
@@ -2346,7 +2500,7 @@ function renderPanel(){
         row.prepend(cvEl);
       } else {
         const ok = canPay(opt.cost) && !opt.blocked;
-        row.innerHTML = `<div><b>${opt.name}${opt.blocked === ICE_LOCK || opt.blocked === GOB_LOCK || opt.blocked === FIRE_LOCK ? '<span class="lv">Bloqueado</span>' : ''}</b><div class="desc">${opt.blocked || opt.desc}</div><div class="cost">${costHtml(opt.cost)}</div></div><button type="button" id="${opt.id}" ${ok ? '' : 'disabled'}>Forjar</button>`;
+        row.innerHTML = `<div><b>${opt.name}${opt.blocked === ICE_LOCK || opt.blocked === GOB_LOCK || opt.blocked === FIRE_LOCK || opt.blocked === DEMON_LOCK ? '<span class="lv">Bloqueado</span>' : ''}</b><div class="desc">${opt.blocked || opt.desc}</div><div class="cost">${costHtml(opt.cost)}</div></div><button type="button" id="${opt.id}" ${ok ? '' : 'disabled'}>Forjar</button>`;
         row.prepend(cvEl); fillIcons(row);
         row.querySelector('button').addEventListener('click', () => {
           if (!canPay(opt.cost) || opt.blocked) return;
@@ -2414,6 +2568,14 @@ function renderPanel(){
       ownedDesc:'Lava e chão em chamas não queimam; queimaduras de monstros doem pela metade.',
       icon:g => { drawMantleIcon(g); },
       buy:() => { S.mantle = true; toast('Manto de Obsidiana forjado! Agora a lava e o chão em chamas não te queimam.', 3800); },
+    });
+    if (panelForge === 'fogo') iceRow({
+      id:'up-machadao', name:'Machadão Vermelho', cost:AXE_COST, owned:S.redAxe, col:'#ff4d1a',
+      blocked:S.level < 5 ? FIRE_LOCK : !S.axeRecipe ? DEMON_LOCK : '',
+      desc:`A arma do Demônio do Caos. Substitui a espada: ${AXE_DMG} de dano por golpe (a Espada Celeste dá ${DMG[7]}), acerta todo mundo em volta do alvo e põe fogo nos inimigos. O Golpe de Luz também fica mais forte.`,
+      ownedDesc:`${AXE_DMG} de dano por golpe, golpe em área que queima. Substitui a espada.`,
+      icon:g => drawRedAxe(g, 22, 46, 26, .55, false),
+      buy:() => { S.redAxe = true; S.weapon = 'espada'; S.shake = .5; burst(S.px, S.py - .8, '#ff4d1a', 50, 5, true); sfx('erupt'); toast(`Machadão Vermelho forjado! ${AXE_DMG} de dano, golpe em área e fogo. Ele substitui a espada.`, 5000); },
     });
     const tip = document.createElement('div'); tip.className = 'tip';
     if (!main) { tip.textContent = panelForge === 'gelo' ? 'Itens de gelo só saem daqui. Gelo vem das Minas de Gelo e dos monstros das Terras Geladas.' : panelForge === 'goblin' ? 'Itens de veneno só saem daqui. Frutinhas venenosas vêm das árvores de veneno e dos goblins.' : 'Itens de fogo e lava só saem daqui. Brasas vêm das árvores em chamas e dos monstros de fogo; obsidiana, das Fornalhas.'; body.appendChild(tip); }
@@ -3056,9 +3218,10 @@ function drawPaladin(){
     } else {
       const tool = S.swingAnim > 0 ? S.swingTool : 'espada', p = S.swingAnim > 0 ? 1 - S.swingAnim / .3 : 0;
       const ang = S.swingAnim > 0 ? f * (-1.2 + 2.6 * Math.min(1, p * 1.6)) : f * .35;
-      drawToolShape(ctx, tool, S.lv[tool] - 1, hx, hyy, s * .62, ang);
+      if (tool === 'espada' && S.redAxe) drawRedAxe(ctx, hx, hyy, s * .66, ang, true);
+      else drawToolShape(ctx, tool, S.lv[tool] - 1, hx, hyy, s * .62, ang);
       if (S.swingAnim > 0 && tool === 'espada' && p < .7) {
-        ctx.strokeStyle = `rgba(255,255,255,${.7 - p})`; ctx.lineWidth = s * .08;
+        ctx.strokeStyle = S.redAxe ? `rgba(255,${110 + 80 * p},40,${.85 - p})` : `rgba(255,255,255,${.7 - p})`; ctx.lineWidth = s * (S.redAxe ? .14 : .08);
         ctx.beginPath(); ctx.arc(hx, hyy, s * .6, -Math.PI / 2 + f * (-1.2), -Math.PI / 2 + f * (-1.2 + 2.6 * Math.min(1, p * 1.6)), f < 0); ctx.stroke();
       }
     }
@@ -3508,12 +3671,174 @@ function drawZone(z){
     ctx.globalAlpha = k * .55; ctx.fillStyle = '#fff3c4'; zonePath(z, 1); ctx.fill('evenodd');
     ctx.restore(); return;
   }
-  const p = Math.min(1, z.t / z.dur), blink = p > .75 ? .5 + .5 * Math.sin(performance.now() / 40) : 1;
-  ctx.fillStyle = `rgba(226,71,91,${.1 + .12 * p})`; zonePath(z, 1); ctx.fill('evenodd');
-  ctx.fillStyle = `rgba(226,71,91,${(.18 + .22 * p) * blink})`; zonePath(z, p); ctx.fill('evenodd');
-  ctx.strokeStyle = `rgba(255,90,90,${.6 + .4 * p})`; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.lineDashOffset = -performance.now() / 30;
+  const p = Math.min(1, z.t / z.dur), blink = p > .75 ? .5 + .5 * Math.sin(performance.now() / 40) : 1, zc = z.fire ? '255,122,26' : '226,71,91';
+  ctx.fillStyle = `rgba(${zc},${.1 + .12 * p})`; zonePath(z, 1); ctx.fill('evenodd');
+  ctx.fillStyle = `rgba(${zc},${(.18 + .22 * p) * blink})`; zonePath(z, p); ctx.fill('evenodd');
+  if (z.meteor && p > .35) { const mx = sx(z.x), my = sy(z.y) - (1 - p) * TS * 9, mr = TS * .55; ctx.save(); ctx.shadowColor = '#ff7a1a'; ctx.shadowBlur = mr; ctx.fillStyle = '#3a2420'; ctx.strokeStyle = '#1a0507'; ctx.lineWidth = 2; circ(ctx, mx, my, mr * .6); ctx.fill(); ctx.stroke(); ctx.restore(); drawFireball(mx, my - mr * .2, mr * .5); }
+  ctx.strokeStyle = z.fire ? `rgba(255,170,60,${.6 + .4 * p})` : `rgba(255,90,90,${.6 + .4 * p})`; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.lineDashOffset = -performance.now() / 30;
   zonePath(z, 1); ctx.stroke(); ctx.setLineDash([]);
   ctx.restore();
+}
+// the giant red axe: the demon's weapon, and later the paladin's Machadão Vermelho
+function drawRedAxe(g, x, y, L, ang, glow){
+  const now = performance.now() / 1000;
+  g.save(); g.translate(x, y); g.rotate(ang); g.lineCap = 'round'; g.lineJoin = 'round';
+  const lw = Math.max(1, L * .04);
+  // haft: blackened iron with gold bands and a spiked pommel
+  g.strokeStyle = '#1b0f10'; g.lineWidth = L * .13; g.beginPath(); g.moveTo(0, L * .06); g.lineTo(0, -L * 1.02); g.stroke();
+  g.strokeStyle = '#3b2224'; g.lineWidth = L * .08; g.beginPath(); g.moveTo(0, L * .04); g.lineTo(0, -L * 1); g.stroke();
+  g.strokeStyle = '#f2c14e'; g.lineWidth = L * .05;
+  for (const t of [.12, .3, .52]) { g.beginPath(); g.moveTo(-L * .07, -L * t); g.lineTo(L * .07, -L * t); g.stroke(); }
+  g.fillStyle = '#f2c14e'; g.strokeStyle = '#1b2430'; g.lineWidth = lw; g.beginPath(); g.moveTo(-L * .07, L * .04); g.lineTo(0, L * .2); g.lineTo(L * .07, L * .04); g.closePath(); g.fill(); g.stroke();
+  if (glow) { g.shadowColor = '#ff4d1a'; g.shadowBlur = L * (.35 + .12 * Math.sin(now * 6)); }
+  // two huge crescent blades
+  for (const sd of [1, -1]) {
+    const big = sd === 1 ? 1 : .78;
+    g.fillStyle = '#b3141b'; g.strokeStyle = '#2a0608'; g.lineWidth = lw;
+    g.beginPath(); g.moveTo(sd * L * .06, -L * .66); g.lineTo(sd * L * .2, -L * (.66 + .02));
+    g.quadraticCurveTo(sd * L * .5 * big, -L * .52, sd * L * .58 * big, -L * .78);
+    g.quadraticCurveTo(sd * L * .66 * big, -L * 1.02, sd * L * .52 * big, -L * 1.22);
+    g.quadraticCurveTo(sd * L * .46 * big, -L * 1.02, sd * L * .2, -L * (.98 - .02)); g.lineTo(sd * L * .06, -L * .98); g.closePath(); g.fill(); g.stroke();
+    g.shadowBlur = 0;
+    g.fillStyle = '#6e0a10'; g.beginPath(); g.moveTo(sd * L * .08, -L * .72); g.quadraticCurveTo(sd * L * .32 * big, -L * .66, sd * L * .4 * big, -L * .8); g.quadraticCurveTo(sd * L * .32 * big, -L * .9, sd * L * .08, -L * .9); g.closePath(); g.fill();
+    // glowing cutting edge
+    g.strokeStyle = glow ? `rgba(255,${190 + 50 * Math.sin(now * 8)},90,1)` : '#ff8a3d'; g.lineWidth = L * .045;
+    g.beginPath(); g.moveTo(sd * L * .58 * big, -L * .78); g.quadraticCurveTo(sd * L * .66 * big, -L * 1.02, sd * L * .52 * big, -L * 1.22); g.stroke();
+    if (glow) { g.shadowColor = '#ff4d1a'; g.shadowBlur = L * .3; }
+  }
+  g.shadowBlur = 0;
+  // top spike and an ember gem in the middle
+  g.fillStyle = '#2a1416'; g.strokeStyle = '#1b0f10'; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(-L * .07, -L * 1.0); g.lineTo(0, -L * 1.32); g.lineTo(L * .07, -L * 1.0); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#f2c14e'; g.beginPath(); g.moveTo(0, -L * .7); g.lineTo(L * .09, -L * .82); g.lineTo(0, -L * .95); g.lineTo(-L * .09, -L * .82); g.closePath(); g.fill(); g.stroke();
+  g.save(); g.shadowColor = '#ffb347'; g.shadowBlur = L * .25; g.fillStyle = `rgba(255,${120 + 60 * Math.sin(now * 5)},40,1)`; circ(g, 0, -L * .82, L * .045); g.fill(); g.restore();
+  if (glow) { g.globalAlpha = .9; drawFire(g, L * .5, -L * 1.12, L * .22, now + 1, 2); drawFire(g, -L * .4, -L * 1.08, L * .16, now + 3, 1); }
+  g.restore();
+}
+function drawDemon(m){
+  // a towering crimson demon: ram horns, a crown of fire, bat wings, lava cracks in the skin and the giant red axe
+  const s = TS * 2.7, x = sx(m.x), gy = sy(m.y), now = performance.now(), t = now / 1000, f = m.face || 1, h = (m.h || 0) * TS;
+  const atk = m.st === 'busy' ? m.atk : '', at = m.at || 0, ad = m.ad || 1, wp = Math.min(1, at / ad), after = at - ad;
+  const rage = m.hp < m.maxHp * .4, awake = m.awake && !m.home;
+  const walk = m.moving ? Math.sin(m.walk * 1.2) : 0, breath = Math.sin(now / 480 + m.seed) * s * .01;
+  const crouch = atk === 'dive' && at < ad * .3 ? Math.min(1, at / (ad * .3)) : atk === 'nova' ? Math.min(1, wp) * .5 : 0;
+  const y = gy - h + Math.abs(walk) * s * .02 + crouch * s * .1;
+  const SK = rage ? '#d6331f' : '#a8201a', SKD = rage ? '#8e1a10' : '#6c120f', SKL = rage ? '#ff6a3d' : '#d4402e', L1 = '#1a0507';
+  const lw = Math.max(1.5, s * .016), pulse = .55 + .45 * Math.sin(now / (rage ? 110 : 220));
+  const lava = `rgba(255,${150 + 70 * pulse},40,${.65 + .35 * pulse})`;
+  const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
+  const limb = (x0, y0, x1, y1, w0, w1, col) => {
+    const dx = x1 - x0, dy = y1 - y0, ln = Math.hypot(dx, dy) || 1, nx = -dy / ln, ny = dx / ln, mx = x0 + dx * .45, my = y0 + dy * .45, wb = Math.max(w0, w1) * 1.18;
+    ctx.fillStyle = col; ctx.strokeStyle = L1; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(x0 + nx * w0 / 2, y0 + ny * w0 / 2); ctx.quadraticCurveTo(mx + nx * wb / 2, my + ny * wb / 2, x1 + nx * w1 / 2, y1 + ny * w1 / 2);
+    ctx.lineTo(x1 - nx * w1 / 2, y1 - ny * w1 / 2); ctx.quadraticCurveTo(mx - nx * wb / 2, my - ny * wb / 2, x0 - nx * w0 / 2, y0 - ny * w0 / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    circ(ctx, x1, y1, w1 / 2); ctx.fill(); ctx.stroke();
+  };
+  // ground: scorched shadow and a fiery glow
+  ctx.save(); ctx.globalAlpha = .55 - Math.min(.35, h / (TS * 6)); ctx.fillStyle = '#1a0507'; ctx.beginPath(); ctx.ellipse(x, gy, s * .42, s * .13, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  if (awake) { ctx.save(); const gr = ctx.createRadialGradient(x, gy, 0, x, gy, s * .7); gr.addColorStop(0, `rgba(255,110,30,${.22 + .12 * pulse})`); gr.addColorStop(1, 'rgba(255,60,10,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, gy, s * .7, s * .3, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+  const hipY = y - s * .5, shY = y - s * 1.02 + breath, neckY = shY - s * .06;
+  // wings behind: bone fingers and torn membranes, they beat while flying
+  const flap = atk === 'dive' ? Math.sin(t * 16) : awake ? Math.sin(t * 2.6) * .35 : -.2;
+  const spread = atk === 'dive' || atk === 'nova' ? 1.25 : awake ? 1 : .72;
+  for (const sd of [-1, 1]) {
+    const bx = x + sd * s * .12, by = shY + s * .06, tipX = x + sd * s * .95 * spread, tipY = shY - s * (.55 + .25 * flap);
+    const ex = x + sd * s * .55 * spread, ey = shY - s * (.62 + .15 * flap);
+    ctx.fillStyle = rage ? '#5a0c10' : '#3d0a0e'; ctx.strokeStyle = L1; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.lineTo(tipX, tipY);
+    const lowY = shY + s * (.32 - .1 * flap);
+    ctx.quadraticCurveTo(x + sd * s * .82 * spread, lowY - s * .02, x + sd * s * .7 * spread, lowY + s * .05);
+    ctx.quadraticCurveTo(x + sd * s * .6 * spread, lowY - s * .1, x + sd * s * .48 * spread, lowY + s * .1);
+    ctx.quadraticCurveTo(x + sd * s * .38 * spread, lowY - s * .05, x + sd * s * .26 * spread, lowY + s * .12);
+    ctx.quadraticCurveTo(x + sd * s * .18, by + s * .1, bx, by); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#2a0608'; ctx.lineWidth = lw * 1.6;
+    for (const k of [.82, .6, .38]) { ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(x + sd * s * k * spread, lowY + s * .05); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.lineTo(tipX, tipY); ctx.stroke();
+    ctx.fillStyle = '#e8dcc0'; ctx.beginPath(); ctx.moveTo(tipX, tipY); ctx.lineTo(tipX + sd * s * .06, tipY - s * .08); ctx.lineTo(tipX - sd * s * .01, tipY + s * .02); ctx.closePath(); ctx.fill();
+  }
+  // tail: thick, swaying, with an arrowhead tip
+  const tw = Math.sin(t * 2.2 + m.seed) * s * .08;
+  ctx.strokeStyle = L1; ctx.lineWidth = s * .075; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - f * s * .05, hipY + s * .05); ctx.bezierCurveTo(x - f * s * .45, hipY + s * .2, x - f * s * .6 + tw, hipY - s * .15, x - f * s * .5 + tw, hipY - s * .38); ctx.stroke();
+  ctx.strokeStyle = SKD; ctx.lineWidth = s * .05; ctx.stroke();
+  const ttx = x - f * s * .5 + tw, tty = hipY - s * .38;
+  ctx.fillStyle = '#2a0608'; ctx.strokeStyle = L1; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(ttx, tty - s * .12); ctx.lineTo(ttx + s * .07, tty + s * .02); ctx.lineTo(ttx, tty - s * .02); ctx.lineTo(ttx - s * .07, tty + s * .02); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // legs: goat-like with black hooves
+  for (const sd of [-1, 1]) {
+    const st = walk * sd * s * .06, kx = x + sd * s * .17 + st * .5, ky = hipY + s * .22, fx = x + sd * s * .2 + st, fy = y - s * .02;
+    limb(x + sd * s * .13, hipY, kx + sd * s * .04, ky, s * .2, s * .14, SK);
+    limb(kx + sd * s * .04, ky, kx - sd * s * .02, ky + s * .14, s * .13, s * .1, SKD);
+    limb(kx - sd * s * .02, ky + s * .14, fx, fy - s * .04, s * .1, s * .08, SK);
+    ctx.fillStyle = '#141014'; ctx.strokeStyle = L1; ctx.beginPath(); ctx.moveTo(fx - s * .07, fy); ctx.lineTo(fx - s * .05, fy - s * .07); ctx.lineTo(fx + s * .06, fy - s * .07); ctx.lineTo(fx + s * .08, fy); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  // torso: a broad V of muscle with glowing cracks of lava
+  ctx.fillStyle = SK; ctx.strokeStyle = L1; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x - s * .36, shY); ctx.quadraticCurveTo(x, shY - s * .08, x + s * .36, shY);
+  ctx.quadraticCurveTo(x + s * .34, shY + s * .3, x + s * .17, hipY); ctx.lineTo(x - s * .17, hipY); ctx.quadraticCurveTo(x - s * .34, shY + s * .3, x - s * .36, shY); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = SKL; ctx.beginPath(); ctx.ellipse(x - s * .1, shY + s * .1, s * .1, s * .07, -.2, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + s * .1, shY + s * .1, s * .1, s * .07, .2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = SKD; ctx.lineWidth = lw * 1.2;
+  ctx.beginPath(); ctx.moveTo(x, shY + s * .02); ctx.lineTo(x, hipY - s * .02); ctx.stroke();
+  for (const yy of [.24, .32, .4]) { ctx.beginPath(); ctx.moveTo(x - s * .09, shY + s * yy); ctx.lineTo(x + s * .09, shY + s * yy); ctx.stroke(); }
+  ctx.save(); ctx.strokeStyle = lava; ctx.lineWidth = lw * 1.3; ctx.shadowColor = '#ff7a1a'; ctx.shadowBlur = s * .06;
+  ctx.beginPath(); ctx.moveTo(x - s * .26, shY + s * .05); ctx.lineTo(x - s * .18, shY + s * .16); ctx.lineTo(x - s * .22, shY + s * .27); ctx.moveTo(x + s * .24, shY + s * .08); ctx.lineTo(x + s * .15, shY + s * .2); ctx.lineTo(x + s * .2, shY + s * .3); ctx.lineTo(x + s * .14, shY + s * .4); ctx.stroke();
+  ctx.fillStyle = lava; circ(ctx, x, shY + s * .14, s * .035); ctx.fill(); ctx.restore();
+  // belt: obsidian plates and a golden skull
+  ctx.fillStyle = '#1b1218'; ctx.strokeStyle = L1; ctx.beginPath(); ctx.moveTo(x - s * .2, hipY - s * .05); ctx.lineTo(x + s * .2, hipY - s * .05); ctx.lineTo(x + s * .22, hipY + s * .16); ctx.lineTo(x + s * .05, hipY + s * .24); ctx.lineTo(x - s * .05, hipY + s * .24); ctx.lineTo(x - s * .22, hipY + s * .16); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f2c14e'; circ(ctx, x, hipY + s * .01, s * .045); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = L1; circ(ctx, x - s * .016, hipY, s * .01); ctx.fill(); circ(ctx, x + s * .016, hipY, s * .01); ctx.fill();
+  // arms: the axe arm follows each attack; the free hand holds a fireball when he casts
+  const axeArm = f, freeArm = -f;
+  let axeAng = f * -.35, handUp = 0;
+  if (atk === 'cleave') axeAng = at < ad ? f * lerp(-.35, -2.4, wp / .9) : f * lerp(-2.4, 1.5, (after) / .16);
+  else if (atk === 'nova') { axeAng = f * lerp(-.35, -3.0, wp); handUp = wp; }
+  else if (atk === 'meteor') { axeAng = f * -2.7; handUp = 1; }
+  else if (atk === 'dive') axeAng = f * (h > 0 ? -2.6 : 1.2);
+  else if (atk === 'fire') { handUp = .4; }
+  else if (!awake) axeAng = f * .25;
+  const shx = x + axeArm * s * .34, shy = shY + s * .03;
+  const elx = shx + Math.sin(axeAng) * s * .26 * axeArm * f, ely = shy - Math.cos(axeAng) * s * .26 * -1;
+  const ex2 = shx + Math.sin(axeAng) * s * .22, ey2 = shy + Math.cos(axeAng) * s * .22;
+  const hx2 = ex2 + Math.sin(axeAng * .8) * s * .2, hy2 = ey2 + Math.cos(axeAng * .8) * s * .2;
+  // free arm first (behind the axe)
+  const fsx = x + freeArm * s * .34, fsy = shY + s * .03, fex = fsx + freeArm * s * lerp(.12, .22, handUp), fey = fsy + s * lerp(.22, -.12, handUp);
+  const fhx = fex + freeArm * s * lerp(.02, .12, handUp) + (atk === 'fire' ? f * s * .14 : 0), fhy = fey + s * lerp(.2, -.24, handUp);
+  limb(fsx, fsy, fex, fey, s * .17, s * .13, SK); limb(fex, fey, fhx, fhy, s * .13, s * .1, SKD);
+  if (atk === 'fire' || atk === 'meteor' || atk === 'nova') { ctx.save(); ctx.shadowColor = '#ff7a1a'; ctx.shadowBlur = s * .2; drawFireball(fhx, fhy - s * .03, s * (.07 + .03 * Math.sin(now / 60))); ctx.restore(); }
+  ctx.fillStyle = '#1b1218'; ctx.strokeStyle = L1; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(fsx - s * .12, fsy - s * .02); ctx.lineTo(fsx, fsy - s * .16); ctx.lineTo(fsx + freeArm * s * .14, fsy - s * .02); ctx.quadraticCurveTo(fsx, fsy + s * .06, fsx - s * .12, fsy - s * .02); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // the axe, then the arm that holds it
+  drawRedAxe(ctx, hx2, hy2 + s * .05, s * .62, axeAng + (f > 0 ? 0 : 0), awake);
+  limb(shx, shy, ex2, ey2, s * .18, s * .14, SK); limb(ex2, ey2, hx2, hy2, s * .14, s * .11, SKD);
+  ctx.fillStyle = SKD; ctx.strokeStyle = L1; circ(ctx, hx2, hy2, s * .065); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#1b1218'; ctx.beginPath(); ctx.moveTo(shx - s * .12, shy - s * .02); ctx.lineTo(shx, shy - s * .17); ctx.lineTo(shx + s * .12, shy - s * .02); ctx.quadraticCurveTo(shx, shy + s * .07, shx - s * .12, shy - s * .02); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e8dcc0'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(shx + sd * s * .05, shy - s * .09); ctx.lineTo(shx + sd * s * .07, shy - s * .2); ctx.lineTo(shx + sd * s * .09, shy - s * .07); ctx.closePath(); ctx.fill(); }
+  // head: heavy brow, burning eyes, fangs, ram horns and a crown of fire
+  const hy = neckY - s * .17, hr = s * .15;
+  ctx.save(); ctx.shadowColor = '#ff4d1a'; ctx.shadowBlur = s * (awake ? .3 : .12);
+  drawFire(ctx, x, hy - hr * .55, s * (awake ? .42 : .26) * (rage ? 1.3 : 1), t, 4); ctx.restore();
+  ctx.fillStyle = SK; ctx.strokeStyle = L1; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x - hr * .95, hy - hr * .3); ctx.quadraticCurveTo(x - hr * 1.05, hy + hr * .6, x - hr * .45, hy + hr * 1.05); ctx.lineTo(x + hr * .45, hy + hr * 1.05); ctx.quadraticCurveTo(x + hr * 1.05, hy + hr * .6, x + hr * .95, hy - hr * .3); ctx.quadraticCurveTo(x, hy - hr * 1.2, x - hr * .95, hy - hr * .3); ctx.closePath(); ctx.fill(); ctx.stroke();
+  for (const sd of [-1, 1]) {
+    // horns curl out and up, ivory fading to black
+    const gr = ctx.createLinearGradient(x + sd * hr * .6, hy - hr * .5, x + sd * hr * 2.1, hy - hr * 2.1); gr.addColorStop(0, '#e8dcc0'); gr.addColorStop(.6, '#8a7a66'); gr.addColorStop(1, '#141014');
+    ctx.fillStyle = gr; ctx.strokeStyle = L1; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(x + sd * hr * .45, hy - hr * .7); ctx.quadraticCurveTo(x + sd * hr * 2.0, hy - hr * .9, x + sd * hr * 1.9, hy - hr * 2.3);
+    ctx.quadraticCurveTo(x + sd * hr * 1.6, hy - hr * 1.2, x + sd * hr * .8, hy - hr * .25); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(26,5,7,.5)'; ctx.lineWidth = lw * .8;
+    for (const k of [.35, .55, .75]) { ctx.beginPath(); ctx.moveTo(x + sd * hr * (.6 + k * 1.2), hy - hr * (.6 + k * .8)); ctx.lineTo(x + sd * hr * (.75 + k * 1.1), hy - hr * (.35 + k * .9)); ctx.stroke(); }
+  }
+  ctx.fillStyle = SKD; ctx.beginPath(); ctx.moveTo(x - hr * .9, hy - hr * .05); ctx.lineTo(x, hy + hr * .2); ctx.lineTo(x + hr * .9, hy - hr * .05); ctx.lineTo(x + hr * .8, hy - hr * .3); ctx.lineTo(x, hy - hr * .05); ctx.lineTo(x - hr * .8, hy - hr * .3); ctx.closePath(); ctx.fill();
+  ctx.save(); const eg = awake ? (rage ? '#ffffff' : '#ffe14a') : '#7a3a10'; ctx.shadowColor = '#ffb347'; ctx.shadowBlur = awake ? s * .1 : 0; ctx.fillStyle = eg;
+  for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sd * hr * .2 + f * hr * .08, hy + hr * .22); ctx.lineTo(x + sd * hr * .62 + f * hr * .08, hy + hr * .05); ctx.lineTo(x + sd * hr * .55 + f * hr * .08, hy + hr * .28); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  if (awake) { ctx.fillStyle = '#1a0507'; for (const sd of [-1, 1]) { ctx.fillRect(x + sd * hr * .4 + f * hr * .08 - hr * .025, hy + hr * .1, hr * .05, hr * .13); } }
+  ctx.fillStyle = '#1a0507'; ctx.beginPath(); ctx.moveTo(x - hr * .5, hy + hr * .55); ctx.quadraticCurveTo(x, hy + hr * (awake ? .95 : .7), x + hr * .5, hy + hr * .55); ctx.quadraticCurveTo(x, hy + hr * .68, x - hr * .5, hy + hr * .55); ctx.closePath(); ctx.fill();
+  if (awake) { ctx.fillStyle = lava; ctx.beginPath(); ctx.ellipse(x, hy + hr * .68, hr * .25, hr * .08, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#f4ecd8'; ctx.strokeStyle = L1; ctx.lineWidth = lw * .7;
+  for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sd * hr * .38, hy + hr * .56); ctx.lineTo(x + sd * hr * .3, hy + hr * .88); ctx.lineTo(x + sd * hr * .22, hy + hr * .6); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  // charging tells
+  if (atk === 'nova' && at < ad) { ctx.save(); ctx.globalAlpha = .35 + .35 * wp; ctx.strokeStyle = '#ffb347'; ctx.lineWidth = s * .03; ctx.shadowColor = '#ff7a1a'; ctx.shadowBlur = s * .2; ctx.beginPath(); ctx.ellipse(x, gy, s * .5 * (1 + wp), s * .2 * (1 + wp), 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+  if (m.flash > 0) { ctx.save(); ctx.globalAlpha = Math.min(.6, m.flash * 4); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x, y - s * .6, s * .4, s * .65, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
 }
 function drawCyclops(m){
   // a towering, heavily muscled one-eyed brute: war paint, scars, a horn, an iron pauldron and a notched cleaver
@@ -3740,6 +4065,7 @@ function drawMob(m){
   if (m.type === 'imp') drawImp(m);
   else if (m.type === 'blaze') drawBlaze(m);
   else if (m.type === 'cyclops') drawCyclops(m);
+  else if (m.type === 'demon') drawDemon(m);
   else if (m.type === 'ember') drawEmber(m);
   else if (m.type === 'goblin') drawGoblin(m);
   else if (m.type === 'bat') drawBat(m);
@@ -3928,7 +4254,7 @@ function render(){
       ctx.fillStyle = p.big ? '#e3ecff' : '#ffffff'; ctx.strokeStyle = p.big ? '#5b6fb0' : '#8aa6ba'; ctx.lineWidth = 1.5; circ(ctx, x, y, r); ctx.fill(); ctx.stroke();
       continue;
     }
-    if (p.fire) { drawFireball(x, y, TS * (p.blaze ? .12 : .14)); continue; }
+    if (p.fire) { drawFireball(x, y, TS * (p.demon ? .24 : p.blaze ? .12 : .14)); continue; }
     ctx.strokeStyle = '#efe8d6'; ctx.lineWidth = Math.max(2, TS * .05); ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * TS * .4, y - Math.sin(a) * TS * .4); ctx.lineTo(x, y); ctx.stroke();
     ctx.fillStyle = '#ff5a4a'; circ(ctx, x, y, TS * .06); ctx.fill();
   }
@@ -3961,7 +4287,7 @@ function render(){
     if (m.type === 'slime' || m.type === 'big') continue;
     const d = Math.hypot(m.x - S.px, m.y - S.py); if (d < 3.5 || d > 14) continue;
     const x = sx(m.x), y = sy(m.y);
-    if (m.type === 'snowman' || m.type === 'ember' || m.type === 'blaze' || m.type === 'cyclops') continue;
+    if (m.type === 'snowman' || m.type === 'ember' || m.type === 'blaze' || m.type === 'cyclops' || m.type === 'demon') continue;
     const gk = GOLEMS.has(m.type) || m.type === 'king', gs = TS * (m.type === 'king' ? 1.9 : m.type === 'oregolem' || m.type === 'icegolem' || m.type === 'lavagolem' ? 1.18 : 1.08);
     const ey = m.type === 'bat' ? y - TS * .82 : gk ? y - gs * 1.12 : m.type === 'mutant' ? y - TS * 1.27 : m.type === 'goblin' ? y - TS * .67 : m.type === 'imp' ? y - TS * .93 : y - TS * .73;
     const sp = gk ? gs * .085 : TS * .055;
@@ -4018,6 +4344,7 @@ function drawMap(g, size){
   for (const p of W.plots) { if (p.kind === 'mine') continue; g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(X(p.x), Y(p.y), k * 1.8, 0, 7); g.fill(); g.stroke(); }
   for (const m of W.mines) { g.fillStyle = '#17121c'; g.strokeStyle = '#f2c14e'; g.beginPath(); g.arc(X(m.x), Y(m.y), k * 2.4, 0, 7); g.fill(); g.stroke(); }
   if (!W.cave && W.cycLair && !S.cycDead && S.level >= 4) { g.fillStyle = '#e2475b'; g.strokeStyle = '#1b2430'; g.beginPath(); g.arc(X(W.cycLair.x), Y(W.cycLair.y), k * 2.8, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(X(W.cycLair.x), Y(W.cycLair.y), k * 1.1, 0, 7); g.fill(); }
+  if (!W.cave && W.demLair && !S.demonDead && S.level >= 5) { g.fillStyle = '#7a0c10'; g.strokeStyle = '#1b2430'; g.beginPath(); g.arc(X(W.demLair.x), Y(W.demLair.y), k * 3, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#ffb347'; g.beginPath(); g.arc(X(W.demLair.x), Y(W.demLair.y), k * 1.2, 0, 7); g.fill(); }
   if (W.cave) {
     g.fillStyle = '#f2c14e'; g.strokeStyle = '#1b2430'; g.beginPath(); g.arc(X(W.ladder.x), Y(W.ladder.y), k * 2.2, 0, 7); g.fill(); g.stroke();
     const kg = W.mobs.find(m => m.type === 'king'); if (kg && kg.awake) { g.fillStyle = '#9a74f5'; g.beginPath(); g.arc(X(kg.x), Y(kg.y), k * 2.6, 0, 7); g.fill(); g.stroke(); }
@@ -4070,11 +4397,11 @@ function updateHud(){
   }
   const cd = S.skillT > 0 ? Math.round(S.skillT / 12 * 50) / 50 : 0;
   if (cd !== lastSkillCd) { lastSkillCd = cd; $('skillBtn').style.setProperty('--cd', cd); $('skillBtn').classList.toggle('ready', cd === 0); }
-  const kg = W.cave ? W.mobs.find(m => m.type === 'king' && m.awake) : W.mobs.find(m => m.type === 'cyclops' && m.awake && !m.home);
+  const kg = W.cave ? W.mobs.find(m => m.type === 'king' && m.awake) : W.mobs.find(m => (m.type === 'cyclops' || m.type === 'demon') && m.awake && !m.home);
   const bs = kg ? kg.type + Math.round(kg.hp / kg.maxHp * 200) : '-';
   if (bs !== lastBoss) {
     lastBoss = bs; const bb = $('bossBar'); bb.hidden = !kg;
-    if (kg) { bb.querySelector('b').textContent = MOBDEF[kg.type].name; bb.classList.toggle('cyc', kg.type === 'cyclops'); $('bossFill').style.width = (kg.hp / kg.maxHp * 100) + '%'; }
+    if (kg) { bb.querySelector('b').textContent = MOBDEF[kg.type].name; bb.classList.toggle('cyc', kg.type === 'cyclops'); bb.classList.toggle('dem', kg.type === 'demon'); $('bossFill').style.width = (kg.hp / kg.maxHp * 100) + '%'; }
   }
 }
 function frame(now){
