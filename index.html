@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ilha dos Cristais 2: O Paladino da Luz | Jogo de aventura grátis no navegador</title>
+<meta name="description" content="Ilha dos Cristais 2: jogo de aventura grátis no navegador. Seja o Paladino da Luz, explore 5 biomas, enfrente 17 monstros e 2 chefões, forje equipamentos e liberte a ilha. Funciona no celular e no computador.">
+<meta name="keywords" content="Ilha dos Cristais 2, Ilha dos Cristais, Paladino da Luz, jogo de aventura, jogo grátis, jogo no navegador, jogo de celular">
+<link rel="canonical" href="https://pbueno84-svg.github.io/Oi/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Ilha dos Cristais 2">
+<meta property="og:title" content="Ilha dos Cristais 2: O Paladino da Luz">
+<meta property="og:description" content="Ilha dos Cristais 2: jogo de aventura grátis no navegador. Seja o Paladino da Luz, explore 5 biomas, enfrente 17 monstros e 2 chefões, forje equipamentos e liberte a ilha. Funciona no celular e no computador.">
+<meta property="og:url" content="https://pbueno84-svg.github.io/Oi/">
+<meta property="og:image" content="https://pbueno84-svg.github.io/Oi/img/vila.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ilha dos Cristais 2: O Paladino da Luz">
+<meta name="twitter:description" content="Ilha dos Cristais 2: jogo de aventura grátis no navegador. Seja o Paladino da Luz, explore 5 biomas, enfrente 17 monstros e 2 chefões, forje equipamentos e liberte a ilha. Funciona no celular e no computador.">
+<meta name="twitter:image" content="https://pbueno84-svg.github.io/Oi/img/vila.jpg">
+<meta name="theme-color" content="#2b6ca3">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Ilha dos Cristais 2", "alternateName": "Ilha dos Cristais 2: O Paladino da Luz", "description": "Ilha dos Cristais 2: jogo de aventura grátis no navegador. Seja o Paladino da Luz, explore 5 biomas, enfrente 17 monstros e 2 chefões, forje equipamentos e liberte a ilha. Funciona no celular e no computador.", "url": "https://pbueno84-svg.github.io/Oi/", "image": "https://pbueno84-svg.github.io/Oi/img/vila.jpg", "inLanguage": "pt-BR", "genre": ["Aventura", "Ação", "RPG"], "gamePlatform": ["Navegador", "Android", "PC"], "playMode": "SinglePlayer", "applicationCategory": "Game", "operatingSystem": "Qualquer navegador moderno", "author": {"@type": "Person", "name": "Pedro Bueno"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "BRL"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* VOICE: a sunny, chunky adventure guide for kids and their dad, same voice as the game itself.
+   IDEA: the paladin's field guide: the game's own heraldic menu card, opened up into a whole site.
+   PICTURE: real screenshots of the island in ink-outlined frames, the hero is the village under the Altar's light.
+   COLOUR and TYPE: the game's sea blue, parchment and gold with ink outlines; Baloo 2 titles, Nunito text.
+   LAYOUT: hero card over full-bleed island, then bands that alternate sea and parchment: biomes, bestiary, forge, controls. */
+:root{color-scheme:light dark;
+  --sea:light-dark(#2b6ca3,#123a5c);--sea2:light-dark(#245c8c,#0e2f4b);
+  --paper:light-dark(#fbf6ea,#1b2129);--card:light-dark(#fffdf7,#242c36);
+  --ink:light-dark(#1b2430,#f3ecdd);--soft:light-dark(#4d5a66,#b9c1c9);
+  --line:light-dark(#1b2430,#0b0f14);--gold:#f2c14e;--gold2:#b8862b;--royal:#2f5bd3;--hp:#e2475b;
+  --onsea:#fdf8ec;--d:'Baloo 2','Trebuchet MS',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--d);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+h3{font-size:24px;font-weight:800}
+p{margin:0}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.sea{background:var(--sea);color:var(--onsea)}
+.sea .lead{color:#d9e7f3}
+.lead{font-size:17px;color:var(--soft);max-width:62ch;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:2.5px solid var(--line);box-shadow:0 4px 0 var(--line);background:var(--gold);color:#1b2430;font:800 19px var(--d);text-decoration:none;cursor:pointer;transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn:focus-visible,.chip:focus-visible,nav a:focus-visible{outline:3px solid var(--royal);outline-offset:3px}
+.frame{border:3px solid var(--line);border-radius:18px;box-shadow:0 6px 0 var(--line);overflow:hidden;background:#000}
+/* header */
+header{position:relative;z-index:5;background:var(--paper);border-bottom:3px solid var(--line)}
+@media(min-width:900px){header{position:sticky;top:0}}
+.bar{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);max-width:1340px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font:800 22px var(--d);text-decoration:none;white-space:nowrap}
+.logo svg{width:30px;height:36px;flex:none}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav a{flex:none;padding:10px 12px;border-radius:10px;font-weight:800;text-decoration:none;color:var(--soft)}
+nav a:hover{color:var(--ink);background:light-dark(#efe6d2,#2c3540)}
+.bar .btn{min-height:44px;font-size:17px;padding:0 18px}
+@media(max-width:700px){.bar{flex-wrap:wrap;gap:6px 12px}.bar nav{order:3;flex-basis:100%;margin:0 -12px}.bar .btn{margin-left:auto}}
+/* hero */
+.hero{position:relative;min-height:min(86vh,760px);display:grid;place-items:center;padding:clamp(28px,5vw,64px) max(5vw,16px);overflow:hidden;background:#3d7a3a}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 30%,rgba(10,30,50,.45))}
+.title{position:relative;z-index:1;width:min(560px,100%);background:var(--card);border:3px solid var(--line);border-radius:26px;box-shadow:0 8px 0 var(--line);padding:clamp(22px,4vw,38px);text-align:center;animation:rise .7s ease-out both}
+.title .crest{width:58px;height:70px;margin:-4px auto 6px}
+.title h1{font-size:clamp(40px,7vw,60px)}
+.title .sub{font:700 21px var(--d);color:var(--gold2);margin-top:4px}
+.title p.pitch{margin:14px auto 0;max-width:44ch;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0 22px}
+.stats div{background:light-dark(#f6edd8,#2c3540);border:2px solid var(--line);border-radius:14px;padding:8px 4px}
+.stats b{display:block;font:800 28px/1 var(--d)}
+.stats span{font-size:13px;font-weight:700;color:var(--soft)}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@media(prefers-reduced-motion:reduce){.title{animation:none}html{scroll-behavior:auto}}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* biomes */
+.biomes{display:grid;gap:clamp(28px,4vw,48px);margin-top:36px;position:relative}
+.biome{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.biome:nth-child(even) .frame{order:2}
+.biome .frame img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.tag{display:inline-block;font:800 15px var(--d);padding:3px 12px;border-radius:999px;border:2px solid var(--line);background:var(--gold);color:#1b2430;margin-bottom:10px}
+.biome h3{font-size:clamp(28px,3.4vw,38px)}
+.biome p{margin-top:10px;color:var(--soft);max-width:54ch}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin-top:16px;font-size:15px}
+.facts dt{font-weight:800}.facts dd{margin:0;color:var(--soft)}
+@media(max-width:760px){.biome{grid-template-columns:minmax(0,1fr)}.biome:nth-child(even) .frame{order:0}}
+/* bestiary */
+.chips{display:flex;gap:8px;overflow-x:auto;margin:26px 0 22px;padding:4px 2px 8px;scrollbar-width:thin}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2.5px solid var(--line);background:var(--sea2);color:var(--onsea);font:800 16px var(--d);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--gold);color:#1b2430;box-shadow:0 3px 0 var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.mob{background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);overflow:hidden;display:flex;flex-direction:column}
+.mob img{width:100%;aspect-ratio:1;object-fit:cover;border-bottom:3px solid var(--line)}
+.mob div{padding:12px 14px 14px}
+.mob h3{font-size:21px}
+.mob .where{font-size:13px;font-weight:800;color:var(--gold2);margin-top:2px}
+.mob p{font-size:15px;color:var(--soft);margin-top:6px}
+.mob.boss{grid-column:span 2;flex-direction:row}
+.mob.boss img{width:52%;aspect-ratio:auto;border-bottom:0;border-right:3px solid var(--line)}
+.mob.boss div{align-self:center}
+.mob.boss h3{font-size:28px}
+.boss-badge{display:inline-block;background:var(--hp);color:#fff;font:800 13px var(--d);border-radius:999px;padding:1px 10px;margin-bottom:6px;border:2px solid var(--line)}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mob.boss{flex-direction:column}.mob.boss img{width:100%;border-right:0;border-bottom:3px solid var(--line);aspect-ratio:1}.mob h3{font-size:18px}.mob p{font-size:14px}}
+.empty{display:none}
+/* forge */
+.ladder{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:30px;align-items:end}
+.step{border:2.5px solid var(--line);border-radius:12px 12px 6px 6px;display:flex;align-items:flex-end;justify-content:center;padding:8px 2px;font:800 15px var(--d);color:#1b2430;box-shadow:0 4px 0 var(--line)}
+.lvl{text-align:center;font-size:13px;font-weight:800;color:var(--soft);margin-top:10px}
+@media(max-width:640px){.ladder{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}.step{height:56px!important}}
+.gear{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.gear span{border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:800;background:var(--card)}
+.forges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.forge{background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:18px 20px}
+.forge h3{display:flex;align-items:center;gap:10px}
+.forge h3 i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);flex:none}
+.forge .unlock{font-size:13px;font-weight:800;color:var(--soft);margin-top:4px}
+.forge ul{margin:12px 0 0;padding-left:20px}
+.forge li{margin-top:6px}
+.forge li b{font-family:var(--d);font-size:17px}
+.note{margin-top:22px;padding:14px 18px;border:2.5px dashed var(--gold2);border-radius:14px;max-width:820px}
+@media(max-width:860px){.forges{grid-template-columns:minmax(0,1fr)}}
+/* how to play */
+.how{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.phone{border:4px solid #0b0f14;border-radius:34px;padding:8px;background:#0b0f14;box-shadow:0 8px 0 rgba(0,0,0,.35);max-width:300px;margin:0 auto}
+.phone img{border-radius:26px}
+.ctl{display:grid;gap:14px;margin-top:22px}
+.ctl>div{background:var(--sea2);border:2.5px solid #0b2236;border-radius:16px;padding:16px 18px}
+.ctl h3{font-size:22px;margin-bottom:8px}
+kbd{display:inline-block;min-width:28px;text-align:center;font:800 14px var(--d);background:var(--onsea);color:#1b2430;border:2px solid #0b2236;border-bottom-width:4px;border-radius:7px;padding:1px 6px;margin:2px 2px}
+.rules{margin:10px 0 0;padding-left:20px}.rules li{margin-top:6px}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}.phone{max-width:240px}}
+details{margin-top:36px;background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);padding:4px 20px}
+summary{cursor:pointer;font:800 22px var(--d);padding:14px 0;min-height:44px}
+details ol{margin:4px 0 18px;padding-left:28px;columns:2 320px;column-gap:40px}
+details li{margin:0 0 8px;break-inside:avoid}
+details li.win{font-weight:800;color:var(--gold2)}
+/* final */
+.final{position:relative;overflow:hidden;text-align:center;color:#fff;background:#1a1410}
+.final>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.final .wrap{position:relative}
+.final p{margin:12px auto 24px;max-width:48ch;color:#f3e6d2}
+footer{padding:22px max(5vw,16px);font-size:14px;color:var(--soft);text-align:center;border-top:3px solid var(--line)}
+/* game overlay */
+.play{position:fixed;inset:0;z-index:50;background:#2b6ca3;display:none}
+.play.on{display:block}
+.play iframe{width:100%;height:100%;border:0;display:block}
+body.playing{overflow:hidden}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="logo" href="#inicio"><svg viewBox="0 0 30 36" aria-hidden="true"><path d="M15 1 27 13 15 35 3 13Z" fill="#b48cff" stroke="#1b2430" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 1v34M3 13h24" stroke="#1b2430" stroke-width="1.4" opacity=".5"/><path d="M15 4 9 13h6Z" fill="#fff" opacity=".55"/></svg>Ilha dos Cristais 2</a>
+    <nav aria-label="Seções"><a href="#biomas">Biomas</a><a href="#monstros">Monstros</a><a href="#forja">Forja</a><a href="#como-jogar">Como jogar</a></nav>
+    <a class="btn" href="#jogar" data-play>Jogar</a>
+  </div>
+</header>
+
+<main id="inicio">
+<section class="hero" aria-label="Apresentação">
+  <img src="img/vila.jpg" alt="A vila da ilha, com o Altar da Luz brilhando, casas, a Forja e o paladino no centro" fetchpriority="high">
+  <div class="title">
+    <svg class="crest" viewBox="0 0 58 70" aria-hidden="true"><path d="M29 3 53 12v20c0 17-10 28-24 35C15 60 5 49 5 32V12Z" fill="#2f5bd3" stroke="#1b2430" stroke-width="3" stroke-linejoin="round"/><path d="M29 14 38 30 29 52 20 30Z" fill="#f2c14e" stroke="#1b2430" stroke-width="2.4" stroke-linejoin="round"/><path d="M29 14v38" stroke="#1b2430" stroke-width="1.4" opacity=".45"/></svg>
+    <h1>Ilha dos Cristais 2</h1>
+    <div class="sub">O Paladino da Luz</div>
+    <p class="pitch">A névoa voltou e os golens despertaram nas minas. Corte, minere e lute para reconstruir a vila, forjar equipamentos lendários e acender o Altar da Luz até libertar a ilha inteira.</p>
+    <div class="stats">
+      <div><b>5</b><span>biomas</span></div>
+      <div><b>9</b><span>minas</span></div>
+      <div><b>17</b><span>monstros</span></div>
+      <div><b>2</b><span>chefões</span></div>
+    </div>
+    <div class="cta"><a class="btn" href="#jogar" data-play>Jogar agora</a><a class="btn alt" href="#biomas">Conhecer a ilha</a></div>
+  </div>
+</section>
+
+<section class="band" id="biomas">
+  <div class="wrap">
+    <h2>Cinco terras escondidas na névoa</h2>
+    <p class="lead">A ilha começa pequena. Cada nível do Altar da Luz empurra a névoa para longe e revela um bioma novo, com monstros, recursos e forja próprios. Quanto mais longe da vila, mais fortes ficam os inimigos.</p>
+    <div class="biomes" id="biomeList"></div>
+  </div>
+</section>
+
+<section class="band sea" id="monstros">
+  <div class="wrap">
+    <h2>Bestiário</h2>
+    <p class="lead">Todos os monstros da ilha, desenhados no próprio jogo. De noite aparecem mais, e eles ficam mais fortes conforme você se afasta da vila.</p>
+    <div class="chips" role="group" aria-label="Filtrar monstros por lugar" id="chips"></div>
+    <div class="grid" id="mobGrid" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="band" id="forja">
+  <div class="wrap">
+    <h2>A Forja e os 8 níveis</h2>
+    <p class="lead">Espada, armadura, arco, machado e picareta sobem do nível Madeira até o Celeste. Os minérios mais raros têm cadeado e só abrem com uma picareta forte o bastante.</p>
+    <div class="ladder" id="ladder"></div>
+    <div class="gear" aria-label="Equipamentos"><span>Espada</span><span>Armadura</span><span>Arco</span><span>Machado</span><span>Picareta</span><span>Escudo de Ferro</span><span>Golpe de Luz</span></div>
+    <div class="forges" id="forges"></div>
+    <p class="note"><b>Regra da ilha:</b> os itens de gelo, veneno e fogo só podem ser fabricados na forja do próprio bioma. Primeiro é preciso chegar lá e construí-la.</p>
+  </div>
+</section>
+
+<section class="band sea" id="como-jogar">
+  <div class="wrap how">
+    <div class="phone"><img src="img/celular.jpg" alt="O jogo no celular: barra de vida, objetivo, mapa, recursos e os botões Espada e Golpe de Luz" loading="lazy" width="390" height="844"></div>
+    <div>
+      <h2>Como jogar</h2>
+      <p class="lead">Funciona no navegador do computador e do celular. Não precisa instalar nada, e o progresso fica salvo no próprio navegador. Para sair do jogo e voltar ao site, toque em Menu e depois em Voltar ao site.</p>
+      <div class="ctl">
+        <div><h3>No celular</h3>Arraste o dedo para andar. O paladino corta, minera e ataca sozinho. O botão redondo ao lado do Golpe de Luz troca entre espada, arco e flechas especiais. Com o escudo erguido, toque na tela para atacar.</div>
+        <div><h3>No computador</h3><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> anda · <kbd>Shift</kbd> corre · <kbd>Espaço</kbd> Golpe de Luz · <kbd>Q</kbd> troca a arma · <kbd>E</kbd> Forja · <kbd>M</kbd> mapa · <kbd>F</kbd> escudo · clique ataca</div>
+        <div><h3>Para não se dar mal</h3>
+          <ul class="rules">
+            <li>Para construir, fique parado dentro dos círculos dourados.</li>
+            <li>Quem cai perde todos os recursos que está carregando.</li>
+            <li>Pegou fogo? Pule na água para apagar.</li>
+            <li>Marcas vermelhas no chão avisam onde o golpe vai cair. Saia delas.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <details>
+      <summary>Os 24 objetivos da aventura</summary>
+      <ol id="quests"></ol>
+    </details>
+  </div>
+</section>
+
+<section class="band final">
+  <img src="img/fogo.jpg" alt="" loading="lazy">
+  <div class="wrap">
+    <h2>O Altar está esperando</h2>
+    <p>Do primeiro tronco de madeira até o Caos Flamejante, cada passo aparece na tela. É só começar.</p>
+    <a class="btn" href="#jogar" data-play>Jogar agora</a>
+  </div>
+</section>
+</main>
+
+<footer>Ilha dos Cristais 2 · jogo de navegador, sem instalação · o progresso fica salvo no navegador em que você joga</footer>
+
+<div class="play" id="play" role="dialog" aria-label="Ilha dos Cristais 2">
+</div>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+
+const BIOMES = [
+  { img:'vila', tag:'Começo da aventura', name:'Ilha inicial', alt:'A vila com casas, a Forja e o Altar da Luz',
+    text:'Campos, florestas e praias em volta da vila. Aqui você constrói a Forja, acende o Altar da Luz e escora as três primeiras minas.',
+    facts:[['Recursos','madeira, pedra, cobre, ferro, ouro e cristal'],['Minas','Mina 1, Mina 2 e Mina 3'],['Monstros','gosmas, morcegos, esqueletos e golens'],['Chefão','o Golem Rei, no fundo da Mina 3']] },
+  { img:'canion', tag:'Altar da Luz nível 2', name:'Cânion Rubro', alt:'Desfiladeiros alaranjados com minério exposto e golens de minério',
+    text:'Desfiladeiros vermelhos, cavernas abertas e muito ouro e cristal. É o único bioma com minério exposto na superfície, e os golens de minério tomam conta.',
+    facts:[['Recursos','muito ouro e cristal à vista'],['Monstros','golens de minério e esqueletos']] },
+  { img:'gelo', tag:'Altar da Luz nível 3', name:'Terras Geladas', alt:'Campo de neve com golem de gelo e bonecos de neve',
+    text:'Neve, lagos congelados e nenhum minério na superfície. O gelo eterno, o ouro e o cristal estão dentro das duas Minas de Gelo.',
+    facts:[['Minas','Mina de Gelo 1 e 2'],['Monstros','golens de gelo, bonecos de neve e o raro mutante'],['Forja de Gelo','Flechas de Gelo']] },
+  { img:'goblin', tag:'Altar da Luz nível 4', name:'Floresta Goblin', alt:'Floresta escura com pântanos, árvores de veneno e goblins',
+    text:'Floresta fechada com pântanos, acampamentos goblin e árvores de veneno cheias de frutinhas. Em algum lugar fica o covil do Ciclope.',
+    facts:[['Minas','Caverna Goblin 1 e 2'],['Monstros','bandos de goblins e o Ciclope'],['Forja Goblin','Flechas de Veneno, Escudo de Espinhos e Espinhos Venenosos']] },
+  { img:'fogo_dia', tag:'Altar da Luz nível 5', name:'Caos Flamejante', alt:'Chão de cinza com lava, vulcões e árvores pegando fogo',
+    text:'Tudo pega fogo: rios de lava, árvores em chamas e vulcões que lançam bolas de fogo marcadas no chão antes de cair. O Altar nível 6, depois daqui, liberta a ilha.',
+    facts:[['Recursos','brasa das árvores em chamas e obsidiana'],['Minas','Fornalha 1 e 2'],['Monstros','diabretes, espíritos flamejantes, golens de lava e Blazes'],['Forja de Lava','Flechas de Fogo e Manto de Obsidiana']] },
+];
+$('biomeList').innerHTML = BIOMES.map(b => `<article class="biome"><div class="frame"><img src="img/${b.img}.jpg" alt="${esc(b.alt)}" loading="lazy" width="1100" height="653"></div><div><span class="tag">${esc(b.tag)}</span><h3>${esc(b.name)}</h3><p>${esc(b.text)}</p><dl class="facts">${b.facts.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join('')}</dl></div></article>`).join('');
+
+const PLACES = [['todos','Todos'],['ilha','Ilha e minas'],['canion','Cânion'],['gelo','Gelo'],['goblin','Goblin'],['fogo','Fogo'],['chefe','Chefões']];
+const MOBS = [
+  ['king','Golem Rei','ilha chefe','Fundo da Mina 3','O chefão das minas. Pisa no chão, arremessa pedras e chama reforços. Só existe um.'],
+  ['cyclops','Ciclope','goblin chefe','Covil na Floresta Goblin','Gigante de um olho com um cutelo enorme. Os golpes em área aparecem em vermelho no chão, e com pouca vida ele fica furioso.'],
+  ['slime','Gosma','ilha','Campos da ilha','Vem pulando atrás de você. É o primeiro monstro da aventura.'],
+  ['big','Gosma grande','ilha','Ilha, longe da vila','Mais vida e mais dano que a gosma comum.'],
+  ['bat','Morcego','ilha','Minas e noites','Rápido, voa por cima de tudo e enxerga de longe.'],
+  ['skeleton','Esqueleto','ilha canion','Minas, noites e Cânion','Anda com espada e aparece em grupo.'],
+  ['archer','Esqueleto arqueiro','ilha','Minas','Mira com uma linha vermelha antes de atirar. Saia da linha.'],
+  ['golem','Golem de pedra','ilha','Todas as minas','Lento e muito forte. Guarda cada mina da ilha.'],
+  ['oregolem','Golem de minério','canion','Cânion Rubro','Coberto de cristal, toma conta das cavernas abertas.'],
+  ['icegolem','Golem de gelo','gelo','Terras Geladas','Guarda as Minas de Gelo.'],
+  ['snowman','Boneco de neve','gelo','Terras Geladas','O monstro mais comum no frio.'],
+  ['mutant','Boneco de neve mutante','gelo','Terras Geladas, raro','Às vezes um boneco de neve vira mutante: maior, mais forte e mais rápido.'],
+  ['goblin','Goblin','goblin','Floresta Goblin','Muito rápido e sempre em bando.'],
+  ['imp','Diabrete de fogo','fogo','Caos Flamejante','Voa por cima da lava e atira bolas de fogo de longe.'],
+  ['ember','Espírito flamejante','fogo','Caos Flamejante','Chega perto, fica branco de tão quente e explode.'],
+  ['lavagolem','Golem de lava','fogo','Caos Flamejante e Fornalhas','O pisão dele põe o paladino em chamas.'],
+  ['blaze','Blaze','fogo','Caos Flamejante','Flutua e atira rajadas de projéteis que queimam.'],
+];
+$('chips').innerHTML = PLACES.map((p, i) => `<button type="button" class="chip" data-f="${p[0]}" aria-pressed="${i === 0}">${esc(p[1])}</button>`).join('');
+const drawMobs = f => {
+  const list = MOBS.filter(m => f === 'todos' || m[2].split(' ').includes(f));
+  $('mobGrid').innerHTML = list.map(m => {
+    const boss = m[2].includes('chefe');
+    return `<article class="mob${boss ? ' boss' : ''}"><img src="img/m_${m[0]}.jpg" alt="${esc(m[1])}" loading="lazy" width="360" height="360"><div>${boss ? '<span class="boss-badge">Chefão</span>' : ''}<h3>${esc(m[1])}</h3><div class="where">${esc(m[3])}</div><p>${esc(m[4])}</p></div></article>`;
+  }).join('');
+};
+drawMobs('todos');
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  for (const c of $('chips').children) c.setAttribute('aria-pressed', c === b);
+  drawMobs(b.dataset.f);
+});
+
+const TIERS = [['Madeira','#c08a52'],['Pedra','#a7adb2'],['Cobre','#d9814a'],['Ferro','#c3ccd4'],['Ouro','#f2c14e'],['Cristal','#b48cff'],['Sagrado','#fff1b8'],['Celeste','#8fe0ff']];
+$('ladder').innerHTML = TIERS.map((t, i) => `<div><div class="step" style="height:${44 + i * 16}px;background:${t[1]}">${esc(t[0])}</div><div class="lvl">nível ${i + 1}</div></div>`).join('');
+
+const FORGES = [
+  ['Forja de Gelo','#bfeaff','Nas Terras Geladas',[['Flechas de Gelo','desaceleram o alvo e causam 50% a mais de dano nos monstros de fogo']]],
+  ['Forja Goblin','#7fb04a','Na Floresta Goblin',[['Flechas de Veneno','envenenam o alvo por alguns segundos'],['Escudo de Espinhos','devolve parte do dano de quem bate de perto'],['Espinhos Venenosos','fazem os espinhos envenenarem também']]],
+  ['Forja de Lava','#ff6a1a','No Caos Flamejante',[['Flechas de Fogo','explodem e incendeiam o alvo e quem estiver ao lado'],['Manto de Obsidiana','protege da lava e do chão em chamas e corta pela metade as queimaduras']]],
+];
+$('forges').innerHTML = FORGES.map(f => `<div class="forge"><h3><i style="background:${f[1]}"></i>${esc(f[0])}</h3><div class="unlock">${esc(f[2])}</div><ul>${f[3].map(x => `<li><b>${esc(x[0])}</b>: ${esc(x[1])}.</li>`).join('')}</ul></div>`).join('');
+
+const QUESTS = ['Corte árvores e junte 10 madeira','Construa a Forja no círculo dourado da vila','Na Forja, melhore a Picareta para Pedra','Fabrique um Arco na Forja','Acenda o Altar da Luz (nível 1)','Escore a Mina 1 e minere 10 cobre','Forje uma Espada de Cobre','Acenda o Altar da Luz (nível 2)','Abra a Mina 2 e minere 12 ferro','Forje uma Armadura de Ferro','Acenda o Altar da Luz (nível 3)','Abra a Mina 3 e minere 10 ouro','Derrote o Golem Rei no fundo da Mina 3','Escore uma das Minas de Gelo e junte 40 gelo','Construa a Forja de Gelo e faça as Flechas de Gelo (ou o Escudo de Ferro na vila)','Acenda o Altar da Luz (nível 4) e revele a Floresta Goblin','Corte árvores de veneno e junte 30 frutinhas venenosas','Construa a Forja Goblin e faça as Flechas de Veneno ou o Escudo de Espinhos','Acenda o Altar da Luz (nível 5) e revele o Caos Flamejante','Corte árvores em chamas e junte 30 brasas','Escore uma Fornalha e minere 15 obsidiana','Construa a Forja de Lava e faça as Flechas de Fogo ou o Manto de Obsidiana','Acenda o Altar da Luz (nível 6) e liberte a ilha','Forje qualquer equipamento Celeste (nível 8)'];
+$('quests').innerHTML = QUESTS.map((q, i) => `<li${i === 22 ? ' class="win"' : ''}>${esc(q)}</li>`).join('');
+
+// game overlay: opens on #jogar so the link can be shared straight into the game
+const play = $('play');
+let frame = null;
+const open = () => {
+  if (!frame) { frame = document.createElement('iframe'); frame.src = 'jogo.html'; frame.title = 'Ilha dos Cristais 2'; frame.allow = 'fullscreen; autoplay'; play.prepend(frame); }
+  play.classList.add('on'); document.body.classList.add('playing');
+  setTimeout(() => { try { frame.focus(); } catch (e) {} }, 300);
+};
+const close = () => {
+  play.classList.remove('on'); document.body.classList.remove('playing');
+  if (location.hash === '#jogar') history.replaceState(null, '', location.pathname);
+};
+const route = () => location.hash === '#jogar' ? open() : close();
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-play]'); if (!a) return;
+  e.preventDefault();
+  if (location.hash === '#jogar') open(); else location.hash = 'jogar';
+});
+addEventListener('message', e => { if (e.source === (frame && frame.contentWindow) && e.data === 'ilha:sair') close(); });
+addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
