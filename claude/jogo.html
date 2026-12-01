@@ -1612,7 +1612,7 @@ function updateProj(dt){
   S.proj = S.proj.filter(p => !p.done);
   for (const p of S.eproj) {
     p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt;
-    if (p.t > 1.4 || isWallB(bAt(p.x, p.y))) { if (p.fire) burst(p.x, p.y, '#ff7a1a', 8, 2, true); p.done = true; continue; }
+    if (p.t > (p.life || 1.4) || isWallB(bAt(p.x, p.y))) { if (p.fire) burst(p.x, p.y, '#ff7a1a', 8, 2, true); p.done = true; continue; }
     if (p.fire && Math.random() < .8) S.parts.push({ x:p.x, y:p.y, vx:rand(-.3, .3), vy:rand(-.5, 0), t:0, dur:.4, col:Math.random() < .5 ? '#ff7a1a' : '#ffd24a', size:.05, glow:true, grav:0 });
     if (Math.hypot(S.px - p.x, S.py - .3 - p.y) < (p.big ? .5 : .42)) { const r = hurtPlayer(p.dmg, p.x - p.vx, p.y - p.vy); if (p.snow) addChips(p.x, p.y, '#f4f8fa', 8); if (p.fire) { burst(p.x, p.y, '#ff7a1a', 12, 3, true); if (r === 'hit') { if (p.blaze) setBurn(BLAZE_BURN, BLAZE_BURN_T); else setBurn(.02, 3); } } p.done = true; }
   }
@@ -1943,7 +1943,7 @@ function updateMobs(rdt){
         m.face = dx > 0 ? 1 : -1;
         if (m.t <= 0) {
           const a = Math.atan2(dy, dx) + (m.shots - 1) * .12;
-          S.eproj.push({ x:m.x + m.face * .15, y:m.y - .45, vx:Math.cos(a) * 8, vy:Math.sin(a) * 8, dmg:m.dmg, t:0, fire:true, blaze:true });
+          S.eproj.push({ x:m.x + m.face * .15, y:m.y - .45, vx:Math.cos(a) * 16, vy:Math.sin(a) * 16, dmg:m.dmg, t:0, life:.7, fire:true, blaze:true });
           sfx('fireball'); m.shots++; m.t = .22;
           if (m.shots >= BLAZE_SHOTS) { m.st = 'cool'; m.t = 2.6 + Math.random() * .8; }
         }
