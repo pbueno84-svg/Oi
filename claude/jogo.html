@@ -4163,6 +4163,33 @@ if (window.parent !== window) {
   $('siteBtn').addEventListener('click', () => { S.running = false; try { save(); } catch (e) {} $('playBtn').textContent = 'Continuar'; $('startOv').hidden = false; window.parent.postMessage('ilha:sair', '*'); });
 }
 $('menuBtn').addEventListener('click', () => { S.running = false; save(); $('playBtn').textContent = 'Continuar'; $('startOv').hidden = false; $('playBtn').focus(); });
+// Atalho secreto: tocar 5 vezes no título (ou abrir com #fogo) leva o paladino ao Caos Flamejante
+function goFire(){
+  if (!OVER) return false;
+  leaveCave();
+  const alt = plotBy('altar');
+  if (alt.level < 5) { alt.level = 5; alt.paid = {}; S.level = 5; }
+  const ok = (x, y) => { const b = bAt(x, y); return b === B.ASH && !SOLID.has(dAt(x, y)) && Math.hypot(x - W.village.x, y - W.village.y) < LEVELS[S.level] - 2; };
+  const f = plotBy('forja_lava');
+  let to = null;
+  const cx = f ? f.x : W.village.x, cy = f ? f.y + 1.6 : W.village.y;
+  for (let r = 0; r <= 40 && !to; r += .5) for (let a = 0; a < 24 && !to; a++) {
+    const x = Math.floor(cx + Math.cos(a / 24 * Math.PI * 2) * r) + .5, y = Math.floor(cy + Math.sin(a / 24 * Math.PI * 2) * r) + .5;
+    if (ok(x, y) && ok(x + .6, y) && ok(x - .6, y) && ok(x, y + .6) && ok(x, y - .6)) to = { x, y };
+  }
+  if (!to) return false;
+  S.px = to.x; S.py = to.y; S.kx = S.ky = 0; S.burnT = 0;
+  W.mobs.length = 0; S.eproj = []; S.proj = []; S.marks = []; S.zones = [];
+  reveal(S.px, S.py, 9); updateQuest(); save();
+  return true;
+}
+(() => {
+  let taps = 0, tapT = 0;
+  const go = () => { if (goFire()) { $('playBtn').click(); setTimeout(() => toast('Você chegou ao Caos Flamejante! Cuidado com a lava e com os Blazes.', 4200), 600); } };
+  const h1 = document.querySelector('#startOv h1');
+  if (h1) h1.addEventListener('click', () => { const now = performance.now(); taps = now - tapT < 700 ? taps + 1 : 1; tapT = now; if (taps >= 5) { taps = 0; go(); } });
+  if (/fogo/i.test(location.hash) || /[?&]fogo\b/i.test(location.search)) setTimeout(() => { if (goFire()) toast('Você está no Caos Flamejante! Toque em Continuar.', 4200); }, 300);
+})();
 $('playBtn').addEventListener('click', () => {
   $('startOv').hidden = true; $('confirmNew').hidden = true; S.running = true; last = performance.now();
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
